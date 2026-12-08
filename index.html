@@ -378,8 +378,8 @@ try{
   const rows=$('rows');
   rows.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
     const k=b.dataset.k,cur=+$('f-'+k).value||0;set(k,cur+ +b.dataset.d,false)});
-  rows.addEventListener('input',e=>{const f=e.target;if(f.dataset.k&&f.value!=='')set(f.dataset.k,parseFloat(f.value),true)});
-  rows.addEventListener('focusout',e=>{const f=e.target;if(f.dataset.k)set(f.dataset.k,parseFloat(f.value),false)});
+  rows.addEventListener('input',e=>{const f=e.target;if(f.tagName==='INPUT'&&f.dataset.k&&f.value!=='')set(f.dataset.k,parseFloat(f.value),true)});
+  rows.addEventListener('focusout',e=>{const f=e.target;if(f.tagName==='INPUT'&&f.dataset.k)set(f.dataset.k,parseFloat(f.value),false)});
   rows.addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
 
   $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;ui.sub[ui.page]=b.dataset.s;build()});
