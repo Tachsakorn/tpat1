@@ -210,6 +210,10 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
 <div class="ld on" id="ld" aria-hidden="true"><img src="face.webp" alt="" width="480" height="480"></div>
 
 <script>
+(function(){
+'use strict';
+function showErr(m){var c=document.getElementById('calc');if(c){c.textContent='มีข้อผิดพลาด: '+m;c.style.color='#c0392b'}}
+window.addEventListener('error',function(ev){showErr(ev.message)});
 try{
   const $=id=>document.getElementById(id);
   const KEY='tpat1-link-calc', KEY2='score-calc-v2';
@@ -403,7 +407,8 @@ try{
   if(PAGES[start])ui.page=start;
   build();
   setTimeout(()=>ld.classList.remove('on'),SPIN);
-}catch(e){var l=document.getElementById('ld');if(l)l.className='ld'}
+}catch(e){var l=document.getElementById('ld');if(l)l.className='ld';showErr(e&&e.message?e.message:String(e))}
+})();
 </script>
 </body>
 </html>
