@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffd9e6,#3b1f2c);--bg2:light-dark(#ffeaf1,#4a2738);--card:light-dark(#fffafc,#2b1720);--ink:light-dark(#5a2640,#ffe6ef);--mute:light-dark(#a06582,#d9a6bd);--line:light-dark(#f7c6d8,#5a3445);--pink:light-dark(#ff6fa3,#ff8db8);--ok:light-dark(#ff6fa3,#ff8db8);--bad:light-dark(#8a2a4c,#ffb3c9);--blank:light-dark(#fff0f5,#3a2230);--hi:light-dark(#ffe27a,#ffd84d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:16px/1.55 "Mali","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(circle at 1px 1px,var(--bg2) 2.5px,transparent 3px) 0 0/26px 26px;min-height:100vh}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -97,6 +98,9 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 .strip i{aspect-ratio:1;border-radius:50%;background:var(--blank);border:1.5px solid var(--line);transition:background .2s,transform .2s}
 .strip i.o{background:var(--ok);border-color:var(--ok)}
 .strip i.x{background:var(--bad);border-color:var(--bad)}
+.bar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--blank);border:1.5px solid var(--line);margin:6px 0 12px}
+.bar span{height:100%;transition:width .2s}
+.bar .o{background:var(--ok)}.bar .x{background:var(--bad)}
 .legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--c);border:1.5px solid var(--line)}
 </style>
@@ -107,6 +111,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
     <p class="calc" id="calc">&nbsp;</p>
 
     <div class="strip" id="strip" aria-hidden="true"></div>
+    <div class="bar" id="bar" aria-hidden="true" hidden><span class="o" id="barO"></span><span class="x" id="barX"></span></div>
     <div class="legend">
       <span style="--c:var(--ok)" id="lgO">ถูก 0</span>
       <span style="--c:var(--bad)" id="lgX">ผิด 0</span>
@@ -134,10 +139,10 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 .card{flex:none}
 </style>
     <div class="row">
-      <label class="lb" for="n">จำนวนข้อ<small>ทั้งหมด 1–40 ข้อ</small></label>
+      <label class="lb" for="n">จำนวนข้อ<small>ทั้งหมด 1–150 ข้อ</small></label>
       <div class="step">
         <button type="button" data-t="n" data-d="-1" aria-label="ลดจำนวนข้อ">−</button>
-        <input id="n" type="number" inputmode="numeric" min="1" max="40" value="40">
+        <input id="n" type="number" inputmode="numeric" min="1" max="150" value="40">
         <button type="button" data-t="n" data-d="1" aria-label="เพิ่มจำนวนข้อ">+</button>
       </div>
     </div>
@@ -170,19 +175,19 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 
 <script>
 {
-  const MAX=40, R=2.5, W=3, KEY='tpat1-link-calc';
+  const MAX=150, DOTS=40, DEF=40, R=2.5, W=3, KEY='tpat1-link-calc';
   const $=id=>document.getElementById(id);
   const inp={n:$('n'),o:$('o'),x:$('x')};
   const strip=$('strip');
-  strip.innerHTML=Array.from({length:MAX},()=>'<i></i>').join('');
+  strip.innerHTML=Array.from({length:DOTS},()=>'<i></i>').join('');
   const dots=strip.children;
   const fmt=n=>(Math.round(n*10)/10).toLocaleString('th-TH',{maximumFractionDigits:1});
   const ok=v=>Number.isInteger(v)&&v>=0;
 
-  let st={n:MAX,o:0,x:0};
+  let st={n:DEF,o:0,x:0};
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
-    const n=s&&ok(s.n)&&s.n>=1&&s.n<=MAX?s.n:MAX;
+    const n=s&&ok(s.n)&&s.n>=1&&s.n<=MAX?s.n:DEF;
     if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)st={n,o:s.o,x:s.x};
   }catch(e){}
 
@@ -213,7 +218,9 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
     $('calc').textContent=`${o} × 2.5 − ${x} × 3 = ${fmt(o*R)} − ${fmt(x*W)}`;
     $('b').textContent=`${b} ข้อ`;
     $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด ${x}`;$('lgB').textContent=`ไม่ตอบ ${b}`;
-    for(let i=0;i<MAX;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
+    const useBar=n>DOTS;strip.hidden=useBar;$('bar').hidden=!useBar;
+    if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width=x/n*100+'%'}
+    else for(let i=0;i<DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
     document.querySelectorAll('.step button').forEach(btn=>{
       const k=btn.dataset.t,d=+btn.dataset.d;
       btn.disabled=k==='n'?(d<0?n<=1:n>=MAX):(d<0?st[k]<=0:o+x>=n);
