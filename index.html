@@ -155,12 +155,12 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
   .ld img{width:240px}
 }
 @media (min-width:1000px) and (orientation:landscape){
-  .wrap{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-rows:auto auto auto minmax(0,1fr);grid-column-gap:48px;column-gap:48px;align-content:center}
-  h1,.sub,.chips{grid-column:1}
-  h1{grid-row:1;align-self:end}.sub{grid-row:2}.chips{grid-row:3}
+  .wrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr);grid-column-gap:56px;column-gap:56px}
+  h1,.sub,.chips,.scene{grid-column:1}
+  h1{grid-row:2;font-size:38px}.sub{grid-row:3;font-size:16px}.chips{grid-row:4}
   .chips button{padding:0 13px;margin:0 3px 8px}
-  .scene{grid-column:1;grid-row:4;width:100%;height:100%;max-height:none;min-height:0;align-self:stretch;margin-top:12px}
-  .panel{grid-column:2;grid-row:1/5;align-self:center}
+  .scene{grid-row:5;width:100%;height:auto;max-height:none;min-height:0;flex:none;margin:22px 0 0}
+  .panel{grid-column:2;grid-row:1/7;align-self:center}
   .card{display:block;padding:24px 28px 10px}
   .res{padding:0 0 6px;border:0;display:block}
   #rows{padding:0}
