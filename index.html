@@ -28,7 +28,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 </style>
 <main class="wrap">
   <h1>คิดคะแนน TPAT1 พาร์ทเชื่อมโยง</h1>
-  <p class="sub">40 ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด <b>−3</b> · ไม่ตอบ 0</p>
+  <p class="sub"><span id="subN">40</span> ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด <b>−3</b> · ไม่ตอบ 0</p>
 
   <svg class="scene" viewBox="12 0 330 178" role="img" aria-label="สติกเกอร์ซูชิแซลมอน ซูชิทูน่า กระปุกเนยถั่ว และผีเสื้อ">
     <defs>
@@ -130,8 +130,17 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 .reset{display:block;flex:none;margin:clamp(10px,2dvh,18px) auto 0;background:var(--card);border:2px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;padding:0 22px;min-height:40px}
 .reset:hover{color:var(--ink)}
 @media (max-height:680px){.row{padding:5px 0}.step button{width:40px;height:40px}.step input{height:40px;width:58px}.blank{width:150px}.calc{margin:2px 0 8px}.reset{min-height:36px}.scene{min-height:80px}.sub{font-size:12.5px}}
+@media (max-height:640px){.row small{display:none}.row{padding:4px 0}}
 .card{flex:none}
 </style>
+    <div class="row">
+      <label class="lb" for="n">จำนวนข้อ<small>ทั้งหมด 1–40 ข้อ</small></label>
+      <div class="step">
+        <button type="button" data-t="n" data-d="-1" aria-label="ลดจำนวนข้อ">−</button>
+        <input id="n" type="number" inputmode="numeric" min="1" max="40" value="40">
+        <button type="button" data-t="n" data-d="1" aria-label="เพิ่มจำนวนข้อ">+</button>
+      </div>
+    </div>
     <div class="row">
       <label class="lb" for="o">ตอบถูก<small>+2.5 ต่อข้อ</small></label>
       <div class="step">
@@ -161,40 +170,53 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 
 <script>
 {
-  const N=40, R=2.5, W=3, KEY='tpat1-link-calc';
+  const MAX=40, R=2.5, W=3, KEY='tpat1-link-calc';
   const $=id=>document.getElementById(id);
-  const inp={o:$('o'),x:$('x')};
+  const inp={n:$('n'),o:$('o'),x:$('x')};
   const strip=$('strip');
-  strip.innerHTML=Array.from({length:N},()=>'<i></i>').join('');
+  strip.innerHTML=Array.from({length:MAX},()=>'<i></i>').join('');
   const dots=strip.children;
   const fmt=n=>(Math.round(n*10)/10).toLocaleString('th-TH',{maximumFractionDigits:1});
+  const ok=v=>Number.isInteger(v)&&v>=0;
 
-  let st={o:0,x:0};
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Number.isInteger(s.o)&&Number.isInteger(s.x)&&s.o>=0&&s.x>=0&&s.o+s.x<=N)st=s}catch(e){}
+  let st={n:MAX,o:0,x:0};
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    const n=s&&ok(s.n)&&s.n>=1&&s.n<=MAX?s.n:MAX;
+    if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)st={n,o:s.o,x:s.x};
+  }catch(e){}
 
   function set(k,v,fromInput){
-    const other=k==='o'?'x':'o';
-    const cap=N-st[other];
     let n=Number.isFinite(v)?Math.round(v):0;
     let note='';
-    if(n<0)n=0;
-    if(n>cap){n=cap;note=`ถูก + ผิด รวมกันได้ไม่เกิน ${N} ข้อนะ`}
-    st[k]=n;
+    if(k==='n'){
+      if(n<1)n=1;
+      if(n>MAX){n=MAX;note=`ตั้งได้สูงสุด ${MAX} ข้อนะ`}
+      st.n=n;
+      if(st.o+st.x>n){st.x=Math.max(0,n-st.o);st.o=Math.min(st.o,n)}
+    }else{
+      const cap=st.n-st[k==='o'?'x':'o'];
+      if(n<0)n=0;
+      if(n>cap){n=cap;note=`ถูก + ผิด รวมกันได้ไม่เกิน ${st.n} ข้อนะ`}
+      st[k]=n;
+    }
     $('msg').textContent=note;
     render(fromInput?k:null);
   }
 
   function render(skip){
-    const {o,x}=st, b=N-o-x, s=o*R-x*W;
-    for(const k of ['o','x'])if(k!==skip)inp[k].value=st[k];
+    const {n,o,x}=st, b=n-o-x, s=o*R-x*W;
+    for(const k of ['n','o','x'])if(k!==skip)inp[k].value=st[k];
+    inp.o.max=inp.x.max=n;
+    $('subN').textContent=n;
     const el=$('score');el.textContent=fmt(s);el.classList.toggle('neg',s<0);
     $('calc').textContent=`${o} × 2.5 − ${x} × 3 = ${fmt(o*R)} − ${fmt(x*W)}`;
     $('b').textContent=`${b} ข้อ`;
     $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด ${x}`;$('lgB').textContent=`ไม่ตอบ ${b}`;
-    for(let i=0;i<N;i++)dots[i].className=i<o?'o':i<o+x?'x':'';
+    for(let i=0;i<MAX;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
     document.querySelectorAll('.step button').forEach(btn=>{
       const k=btn.dataset.t,d=+btn.dataset.d;
-      btn.disabled=d<0?st[k]<=0:o+x>=N;
+      btn.disabled=k==='n'?(d<0?n<=1:n>=MAX):(d<0?st[k]<=0:o+x>=n);
     });
     try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
   }
@@ -202,12 +224,12 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
   document.querySelectorAll('.step button').forEach(btn=>btn.addEventListener('click',()=>{
     const k=btn.dataset.t;set(k,st[k]+ +btn.dataset.d,false);
   }));
-  for(const k of ['o','x']){
+  for(const k of ['n','o','x']){
     inp[k].addEventListener('input',()=>{if(inp[k].value!=='')set(k,parseFloat(inp[k].value),true)});
     inp[k].addEventListener('blur',()=>set(k,parseFloat(inp[k].value),false));
     inp[k].addEventListener('focus',()=>inp[k].select());
   }
-  $('reset').addEventListener('click',()=>{st={o:0,x:0};$('msg').textContent='';render()});
+  $('reset').addEventListener('click',()=>{st={n:st.n,o:0,x:0};$('msg').textContent='';render()});
   render();
 }
 </script>
