@@ -180,7 +180,6 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
     {label:'เชิงซ้อน ถูกครบ 3',hint:`ข้อละ ${fmt(full)} · ${n} ข้อ`,p:full},
     {label:'เชิงซ้อน ถูก 2 ใน 3',hint:`ข้อละ ${fmt(half)}`,p:half}]});
   const part=(name,i)=>({n:15,rows:[{label:`พาร์ท ${i} ${name}`,hint:'ได้กี่ข้อ จาก 15',p:25/15}]});
-  const lang=(name)=>({id:name,name,note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]});
   const sci3=(id,name)=>({id,name,note:'30 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(25,3,'ปรนัย ตอบถูก'),num(5,5)]});
 
   const PAGES={
@@ -198,8 +197,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
       {id:'bio',name:'ชีวะ',note:'40 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(35,2.4,'ปรนัย ตอบถูก'),cx(5,3.2,1.6)]},
       {id:'soc',name:'สังคม',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
       {id:'thai',name:'ไทย',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
-      {id:'eng',name:'อังกฤษ',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]},
-      lang('ฝรั่งเศส'),lang('เยอรมัน'),lang('ญี่ปุ่น'),lang('เกาหลี'),lang('จีน'),lang('บาลี'),lang('สเปน')
+      {id:'eng',name:'อังกฤษ',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]}
     ]}
   };
 
