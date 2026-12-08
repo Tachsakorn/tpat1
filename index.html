@@ -186,11 +186,57 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
       <span style="--c:var(--bad)" id="lgX"></span>
       <span style="--c:var(--blank)" id="lgB"></span>
     </div>
+    <button type="button" class="save" id="save" disabled>กำลังเชื่อมต่อ…</button>
     </div>
     <div id="rows"></div>
   </section>
   <button type="button" class="reset" id="reset">ล้างค่า</button>
   </div>
+
+<style>
+.save{display:block;width:100%;margin:8px 0 6px;min-height:44px;border:0;border-radius:999px;background:var(--pinkd);color:var(--onpink);font-weight:700;font-size:15px;cursor:pointer}
+.save:disabled{background:var(--blank);color:var(--mute);border:2px dashed var(--line);cursor:default}
+.save.ghost{background:var(--card);color:var(--pinkd);border:2px solid var(--pinkd)}
+@media (max-height:640px){.save{min-height:40px;margin:6px 0 4px}}
+.lnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 2px}
+.gview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+.gbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border:2.5px solid var(--line);border-radius:24px;box-shadow:0 8px 0 var(--line);padding:14px 16px 10px}
+.stats{display:flex;justify-content:space-between;text-align:center;margin-bottom:6px}
+.stats div{flex:1 1 0}
+.stats b{display:block;font-size:24px;line-height:1.1;color:var(--pinkd);font-variant-numeric:tabular-nums}
+.stats b.dn{color:var(--bad)}
+.stats span{font-size:12.5px;color:var(--mute)}
+.chart{position:relative;flex:1 1 110px;min-height:110px}
+.chart svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.chart text{font-family:inherit;fill:var(--mute);font-size:11px}
+.chart .pt{fill:var(--card);stroke:var(--pinkd);stroke-width:2.5}
+.chart .last{fill:var(--pinkd)}
+.chart .lbl{fill:var(--ink);font-size:13px;font-weight:700}
+.list{flex:none;list-style:none;margin:6px 0 0;padding:0;max-height:26vh;overflow-y:auto;border-top:2px dashed var(--line)}
+.list li{display:flex;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--blank)}
+.list .d{flex:1 1 auto;color:var(--mute);font-size:14px}
+.list .tm{margin-left:6px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.list .v{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;margin-right:8px}
+.list button{min-height:36px;padding:0 12px;margin-left:4px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:13.5px;cursor:pointer}
+.empty{margin:auto;text-align:center;color:var(--mute);padding:18px 8px;max-width:30em}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.empty .save{width:auto;display:inline-block;padding:0 26px;margin-top:12px}
+@media (min-width:900px){
+  .gbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-column-gap:28px;column-gap:28px;padding:22px 26px}
+  .stats{grid-column:1;grid-row:1}.chart{grid-column:1;grid-row:2;min-height:260px}
+  .list{grid-column:2;grid-row:1/3;max-height:none;margin:0;border-top:0;border-left:2px dashed var(--line);padding-left:20px}
+  .gbox .empty{grid-column:1/3;grid-row:1/3}
+}
+body.g .scene,body.g .panel{display:none}
+@media (min-width:700px) and (min-height:641px){body.g .wrap{height:100vh;height:100dvh}}
+@media (min-width:1000px) and (orientation:landscape){
+  body.g .wrap{display:flex;flex-direction:column;max-width:1100px}
+  body.g h1{font-size:34px}
+}
+</style>
+  <section class="gview" id="gview" hidden aria-label="กราฟคะแนน">
+    <div class="gbox" id="gbox"></div>
+  </section>
 </main>
 
 <style>
@@ -209,8 +255,24 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
   <button type="button" data-p="tpat1">TPAT1</button>
   <button type="button" data-p="tgat">TGAT</button>
   <button type="button" data-p="alevel">A-Level</button>
+  <button type="button" data-p="graph">กราฟ</button>
 </nav>
 <div class="ld on" id="ld" aria-hidden="true"><img src="face.webp" alt="" width="480" height="480"></div>
+
+<style>
+.dlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(59,31,44,.35)}
+.dlgBox{width:100%;max-width:380px;background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 10px 0 var(--line)}
+.dlgT{margin:0 0 12px;font-weight:700;font-size:17px;text-align:center}
+.dlgB label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
+.dlgB input{display:block;width:100%;margin-top:4px;height:44px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:500 16px/1 inherit}
+.dlgA button{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:500;font-size:15px;cursor:pointer}
+.dlgA button.p{background:var(--pinkd);border-color:var(--pinkd);color:var(--onpink);font-weight:700}
+.dlgA button.d{color:var(--bad);border-color:var(--bad)}
+.toast{position:fixed;left:50%;top:12px;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:25;max-width:90vw;margin:0;padding:8px 18px;border-radius:999px;background:var(--ink);color:var(--card);font-size:14px;text-align:center}
+@media (max-width:400px){.nav button{padding:0 14px;font-size:14px}}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlgBox"><p class="dlgT" id="dlgT"></p><div class="dlgB" id="dlgB"></div><div class="dlgA" id="dlgA"></div></div></div>
+<p class="toast" id="toast" role="status" hidden></p>
 
 <script>
 (function(){
@@ -219,7 +281,8 @@ function showErr(m){var c=document.getElementById('err');if(c){c.textContent='�
 window.addEventListener('error',function(ev){var own=location.href.split(/[?#]/)[0];if(ev.filename&&ev.filename.split(/[?#]/)[0]===own)showErr(ev.message)});
 try{
   const $=id=>document.getElementById(id);
-  const KEY='tpat1-link-calc', KEY2='score-calc-v2';
+  const NS=location.pathname.indexOf('-test')>0?'test-':'';
+  const KEY=NS+'tpat1-link-calc', KEY2=NS+'score-calc-v2';
   const r2=n=>Math.round(n*100)/100;
   const fmt=n=>r2(n).toLocaleString('th-TH',{maximumFractionDigits:2});
 
@@ -234,6 +297,7 @@ try{
   const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const PAGES={
     tpat1:{title:'คิดคะแนน TPAT1 พาร์ทเชื่อมโยง'},
+    graph:{title:'กราฟความคืบหน้า'},
     tgat:{title:'คิดคะแนน TGAT',subs:[
       {id:'tgat1',name:'TGAT1 อังกฤษ',note:'60 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(60,100/60)]},
       {id:'tgat2',name:'TGAT2 เหตุผล',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]},
@@ -259,11 +323,13 @@ try{
     if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)tp={n,o:s.o,x:s.x};
   }catch(e){}
 
-  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{}};
+  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{},gsub:'tpat1',saved:{}};
   try{const s=JSON.parse(localStorage.getItem(KEY2));if(s&&typeof s==='object'){
     if(has(PAGES,s.page))ui.page=s.page;
     if(s.sub)for(const p of ['tgat','alevel'])if(PAGES[p].subs.some(d=>d.id===s.sub[p]))ui.sub[p]=s.sub[p];
     if(s.vals&&typeof s.vals==='object')ui.vals=s.vals;
+    if(typeof s.gsub==='string')ui.gsub=s.gsub;
+    if(s.saved&&typeof s.saved==='object')ui.saved=s.saved;
   }}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tp));localStorage.setItem(KEY2,JSON.stringify(ui))}catch(e){}};
 
@@ -291,6 +357,9 @@ try{
 
   function build(){
     const P=PAGES[ui.page];
+    const g=ui.page==='graph';
+    document.body.classList.toggle('g',g);
+    $('gview').hidden=!g;
     $('title').textContent=P.title;
     document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.p===ui.page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     $('msg').textContent='';
@@ -301,6 +370,7 @@ try{
       const on=chips.querySelector('[aria-pressed=true]');
       if(on)chips.scrollLeft=on.offsetLeft-(chips.clientWidth-on.offsetWidth)/2;
     }else chips.hidden=true;
+    if(g){$('chips').hidden=false;renderGraph();save();return}
     const tpat=ui.page==='tpat1';
     strip.hidden=!tpat;$('legend').hidden=!tpat;
     if(tpat){
@@ -311,6 +381,7 @@ try{
       $('rows').innerHTML=d.groups.map((g,gi)=>g.rows.map((r,ri)=>stepper(`${gi}-${ri}`,r.label,r.hint,g.n)).join('')).join('');
     }
     render();
+    updSave();
   }
 
   function render(skip){
@@ -379,6 +450,7 @@ try{
     }
     $('msg').textContent=note;
     render(fromInput?k:null);
+    updSave();
   }
 
   const scene=document.querySelector('.scene');
@@ -393,12 +465,177 @@ try{
   rows.addEventListener('focusout',e=>{const f=e.target;if(f.tagName==='INPUT'&&f.dataset.k)set(f.dataset.k,parseFloat(f.value),false)});
   rows.addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
 
-  $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;commit();ui.sub[ui.page]=b.dataset.s;build()});
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;commit();if(ui.page==='graph')ui.gsub=b.dataset.s;else ui.sub[ui.page]=b.dataset.s;build()});
   $('reset').addEventListener('click',()=>{
     commit();
+    delete ui.saved[current().subject];
     if(ui.page==='tpat1')tp={n:tp.n,o:0,x:0};else{const d=subDef();ui.vals[d.id]=d.groups.map(g=>g.rows.map(()=>0))}
-    $('msg').textContent='';render();
+    $('msg').textContent='';render();updSave();
   });
+
+
+  const SUBJ=[['tpat1','TPAT1'],['tgat1','TGAT1'],['tgat2','TGAT2'],['tgat3','TGAT3'],['phy','ฟิสิกส์'],['chem','เคมี'],['bio','ชีวะ'],['math1','คณิต 1'],['eng','อังกฤษ'],['thai','ไทย'],['soc','สังคม']];
+  const SNAME={};SUBJ.forEach(x=>{SNAME[x[0]]=x[1]});
+  if(!has(SNAME,ui.gsub))ui.gsub='tpat1';
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad2=n=>(n<10?'0':'')+n;
+  const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  const dshow=k=>{const p=k.split('-');const d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
+  const tshow=t=>{if(!t)return'';const d=new Date(t);return d.getHours()+':'+pad2(d.getMinutes())};
+  const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+
+  let cs=window.cloudLast||{status:'loading'};
+  let entries=[];
+  const api=()=>window.cloudApi;
+  const tmo=setTimeout(()=>{if(cs.status==='loading'){cs={status:'error',message:'เชื่อมต่อไม่สำเร็จ'};updSave();if(ui.page==='graph')renderGraph()}},15000);
+  window.addEventListener('cloud-state',e=>{cs=e.detail;if(cs.status!=='loading')clearTimeout(tmo);if(cs.status!=='in')entries=[];if(cs.status==='out'){ui.saved={};save()}updSave();if(ui.page==='graph')renderGraph()});
+  window.addEventListener('cloud-entries',e=>{entries=e.detail;if(ui.page==='graph')renderGraph()});
+
+  let toastT=0;
+  function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
+
+  let dlgBack=null;
+  function dialog(title,body,actions){
+    dlgBack=document.activeElement;
+    $('dlgT').textContent=title;$('dlgB').innerHTML=body||'';
+    $('dlgA').innerHTML=actions.map((a,i)=>`<button type="button" data-i="${i}" class="${a.cls||''}">${esc(a.label)}</button>`).join('');
+    $('dlg').hidden=false;
+    const f=$('dlgB').querySelector('input')||$('dlgA').querySelector('button');if(f)f.focus();
+    $('dlgA').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const a=actions[+b.dataset.i];if(a.run&&a.run()===false)return;closeDlg()};
+  }
+  function closeDlg(){$('dlg').hidden=true;$('dlgA').onclick=null;const t=dlgBack&&dlgBack.isConnected?dlgBack:document.querySelector('#nav [aria-current]');if(t)t.focus()}
+  $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
+  $('dlg').addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const f=$('dlg').querySelectorAll('input,button');if(!f.length)return;
+    const first=f[0],last=f[f.length-1],a=document.activeElement;
+    if(e.shiftKey&&a===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
+  });
+
+  function current(){
+    if(ui.page==='tpat1')return{subject:'tpat1',score:r2(tp.o*T.R-tp.x*T.W),detail:{n:tp.n,o:tp.o,x:tp.x}};
+    const d=subDef(),v=vals(d),detail={};
+    v.forEach((g,i)=>{detail['g'+i]=g.slice()});
+    return{subject:d.id,score:r2(subScore(d)),detail};
+  }
+
+  const sig=c=>JSON.stringify(c.detail)+'|'+dkey(new Date());
+  const hasInput=c=>c.subject==='tpat1'?(c.detail.o+c.detail.x>0):Object.keys(c.detail).some(k=>c.detail[k].some(v=>v>0));
+  function updSave(){
+    if(ui.page==='graph')return;
+    const b=$('save');b.classList.remove('ghost');
+    if(cs.status==='out'){b.disabled=false;b.classList.add('ghost');b.textContent='เข้าสู่ระบบเพื่อบันทึกคะแนน';return}
+    if(cs.status==='loading'){b.disabled=true;b.textContent='กำลังเชื่อมต่อ…';return}
+    if(cs.status!=='in'){b.disabled=true;b.textContent='ตอนนี้บันทึกคะแนนไม่ได้';return}
+    const c=current();
+    if(ui.saved[c.subject]===sig(c)){b.disabled=true;b.textContent='บันทึกแล้ว ✓';return}
+    b.disabled=!hasInput(c);b.textContent='ทำครบทุกข้อแล้ว · บันทึก';
+  }
+  function doSave(){
+    if(cs.status==='out'){signIn();return}
+    const a=api();if(cs.status!=='in'||!a)return;
+    const c=current();if(!hasInput(c))return;
+    a.put(a.newId(),{subject:c.subject,score:c.score,date:dkey(new Date()),detail:c.detail}).catch(()=>{delete ui.saved[c.subject];save();updSave();toast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')});
+    ui.saved[c.subject]=sig(c);save();updSave();
+    toast(`บันทึก ${SNAME[c.subject]} ${fmt(c.score)} คะแนนแล้ว`);
+  }
+  $('save').addEventListener('click',doSave);
+
+  const inApp=/Instagram|FBAN|FBAV|Line\/|KAKAOTALK|TikTok/i.test(navigator.userAgent);
+  function signIn(){
+    if(inApp){dialog('เปิดใน Safari ก่อนนะ','<p style="margin:0;color:var(--mute);font-size:14px;text-align:center">Google ไม่ให้เข้าสู่ระบบในเบราว์เซอร์ของแอปนี้ กดปุ่ม ⋯ แล้วเลือกเปิดใน Safari</p>',[{label:'โอเค',cls:'p'}]);return}
+    const a=api();if(!a)return;
+    a.signIn().catch(err=>{const c=err&&err.code||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast(c==='auth/popup-blocked'?'เบราว์เซอร์บล็อกหน้าต่างเข้าสู่ระบบ':'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง')});
+  }
+
+
+  const sorted=k=>entries.filter(e=>e.subject===k).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0));
+
+  function renderGraph(){
+    const sub=$('sub');
+    if(cs.status==='in')sub.innerHTML=`บันทึกในชื่อ ${esc(cs.name||'บัญชี Google')} · <button type="button" class="lnk" id="out">ออกจากระบบ</button>`;
+    else sub.textContent='คะแนนที่บันทึกไว้ เรียงตามวัน';
+    const chips=$('chips');
+    const count={};entries.forEach(e=>{count[e.subject]=(count[e.subject]||0)+1});
+    chips.innerHTML=SUBJ.map(x=>`<button type="button" data-s="${x[0]}" aria-pressed="${x[0]===ui.gsub}">${x[1]}${count[x[0]]?' · '+count[x[0]]:''}</button>`).join('');
+    const on=chips.querySelector('[aria-pressed=true]');if(on)chips.scrollLeft=on.offsetLeft-(chips.clientWidth-on.offsetWidth)/2;
+    const box=$('gbox');
+    if(cs.status!=='in'){
+      const msg=cs.status==='out'?['เข้าสู่ระบบเพื่อดูกราฟ','คะแนนจะเก็บไว้บนคลาวด์ เปิดจากมือถือหรือ iPad ก็เห็นเหมือนกัน']:
+        cs.status==='loading'?['กำลังเชื่อมต่อ…','รอสักครู่']:
+        ['ตอนนี้เชื่อมต่อไม่ได้',cs.message?String(cs.message):'ลองโหลดหน้าใหม่อีกครั้ง'];
+      box.innerHTML=`<div class="empty"><b>${esc(msg[0])}</b>${esc(msg[1])}${cs.status==='out'?'<br><button type="button" class="save" id="gin">เข้าสู่ระบบด้วย Google</button>':''}</div>`;
+      return;
+    }
+    const list=sorted(ui.gsub),name=SNAME[ui.gsub];
+    if(!list.length){box.innerHTML=`<div class="empty"><b>ยังไม่มีคะแนน${esc(name)}</b>ไปที่หน้าคิดคะแนน กรอกคะแนน แล้วกด "ทำครบทุกข้อแล้ว · บันทึก"</div>`;return}
+    const lastE=list[list.length-1],prev=list.length>1?list[list.length-2]:null;
+    const best=Math.max.apply(null,list.map(e=>e.score));
+    const diff=prev?r2(lastE.score-prev.score):null;
+    box.innerHTML=`<div class="stats">
+        <div><b>${esc(fmt(lastE.score))}</b><span>ล่าสุด</span></div>
+        <div><b>${esc(fmt(best))}</b><span>สูงสุด</span></div>
+        <div><b class="${diff!==null&&diff<0?'dn':''}">${diff===null?'–':(diff>0?'+':'')+esc(fmt(diff))}</b><span>เทียบครั้งก่อน</span></div>
+      </div>
+      <div class="chart" id="chart"><svg id="gsvg" role="img" aria-label="กราฟคะแนน${esc(name)}"></svg></div>
+      <ul class="list" id="glist">${list.slice().reverse().map(e=>`<li><span class="d">${esc(dshow(e.date))}${e.t?` <span class="tm">${esc(tshow(e.t))}</span>`:''}</span><span class="v">${esc(fmt(e.score))}</span><button type="button" data-ed="${esc(e.id)}">แก้</button><button type="button" data-del="${esc(e.id)}">ลบ</button></li>`).join('')}</ul>`;
+    ro.disconnect();ro.observe($('chart'));
+    drawChart();
+  }
+
+  function drawChart(){
+    const svg=$('gsvg');if(!svg)return;
+    const list=sorted(ui.gsub);if(!list.length)return;
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+    const L=34,R=18,Tp=24,B=24,iw=W-L-R,ih=H-Tp-B;
+    const vs=list.map(e=>e.score);
+    const mn=Math.min(0,Math.min.apply(null,vs)),mx=Math.max(100,Math.max.apply(null,vs));
+    let st=25;while((mx-mn)/st>6)st*=2;
+    const lo=Math.floor(mn/st)*st,hi=Math.ceil(mx/st)*st;
+    const y=v=>Tp+ih-(v-lo)/(hi-lo)*ih;
+    const n=list.length,x=i=>n===1?L+iw/2:L+i*iw/(n-1);
+    let g='';
+    for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    const pts=list.map((e,i)=>[x(i),y(e.score)]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+    if(n>1)g+=`<path d="${line}L${pts[n-1][0].toFixed(1)} ${y(0)}L${pts[0][0].toFixed(1)} ${y(0)}Z" fill="var(--pink)" opacity=".13"/><path d="${line}" fill="none" stroke="var(--pinkd)" stroke-width="${n>40?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const step=Math.max(1,Math.ceil(n/(W<420?4:7)));
+    const rad=n>40?2.5:n>20?3:4;
+    const span=i=>{const w=dshow(list[i].date).length*6.2+4,c=pts[i][0];return n>1&&i===0?[c,c+w]:n>1&&i===n-1?[c-w,c]:[c-w/2,c+w/2]};
+    const endAt=span(n-1)[0];let right=-1e9;
+    pts.forEach((p,i)=>{
+      const last=i===n-1;
+      g+=`<circle class="pt${last?' last':''}" cx="${p[0]}" cy="${p[1]}" r="${last?6:rad}"/>`;
+      if(!(i%step===0||last))return;
+      const sp=span(i);
+      if(!last&&(sp[0]<right+6||sp[1]+6>endAt))return;
+      right=sp[1];
+      g+=`<text x="${p[0]}" y="${H-6}" text-anchor="${n>1&&i===0?'start':last&&n>1?'end':'middle'}">${esc(dshow(list[i].date))}</text>`;
+    });
+    const lp=pts[n-1];
+    g+=`<text class="lbl" x="${lp[0]}" y="${lp[1]-12}" text-anchor="${n>1?'end':'middle'}">${esc(fmt(list[n-1].score))}</text>`;
+    svg.innerHTML=g;
+  }
+  const ro=new ResizeObserver(()=>{if(ui.page==='graph')drawChart()});
+
+  $('gview').addEventListener('click',e=>{
+    if(e.target.id==='gin'){signIn();return}
+    const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
+    if(del){const en=entries.filter(x=>x.id===del.dataset.del)[0];if(!en)return;
+      dialog(`ลบคะแนน ${dshow(en.date)}${en.t?' '+tshow(en.t):''}?`,`<p style="margin:0;text-align:center;color:var(--mute);font-size:14px">${esc(SNAME[en.subject])} ${esc(fmt(en.score))} คะแนน · ลบแล้วเอากลับไม่ได้</p>`,[
+        {label:'ลบ',cls:'d',run:()=>{delete ui.saved[en.subject];save();api().remove(en.id).catch(()=>toast('ลบไม่สำเร็จ'));toast('ลบแล้ว')}},{label:'ยกเลิก'}]);return}
+    if(ed){const en=entries.filter(x=>x.id===ed.dataset.ed)[0];if(!en)return;
+      dialog('แก้คะแนน',`<label>วันที่<input type="date" id="eDate" value="${esc(en.date)}" max="${dkey(new Date())}"></label><label>คะแนน<input type="number" id="eScore" step="0.01" value="${esc(en.score)}"></label>`,[
+        {label:'บันทึก',cls:'p',run:()=>{const d=$('eDate').value,v=parseFloat($('eScore').value);
+          if(!DATE_RE.test(d)){toast('เลือกวันที่ก่อนนะ');return false}
+          if(d>dkey(new Date())){toast('เลือกวันที่ไม่เกินวันนี้นะ');return false}
+          if(!isFinite(v)||v<-500||v>500){toast('คะแนนต้องอยู่ระหว่าง −500 ถึง 500');return false}
+          api().update(en.id,{date:d,score:r2(v)}).catch(()=>toast('แก้ไม่สำเร็จ'));toast('แก้แล้ว')}},
+        {label:'ยกเลิก'}]);}
+  });
+  $('sub').addEventListener('click',e=>{if(e.target.id==='out'){const a=api();if(a)a.signOut()}});
 
   const ld=$('ld');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -419,9 +656,44 @@ try{
   const start=location.hash.slice(1);
   if(has(PAGES,start))ui.page=start;
   build();
+  updSave();
   setTimeout(()=>ld.classList.remove('on'),SPIN);
 }catch(e){var l=document.getElementById('ld');if(l)l.className='ld';showErr(e&&e.message?e.message:String(e))}
 })();
+</script>
+<script type="module">
+const CONFIG={apiKey:"AIzaSyBW6DtuRv-8mkjJLZ4BrS7a2e9ACU1uOcc",authDomain:"tpat1-scores.firebaseapp.com",projectId:"tpat1-scores",storageBucket:"tpat1-scores.firebasestorage.app",messagingSenderId:"822470251600",appId:"1:822470251600:web:99d864046d7b4fe6e9ad55"};
+const emit=(n,d)=>{if(n==='cloud-state')window.cloudLast=d;window.dispatchEvent(new CustomEvent(n,{detail:d}))};
+if(!CONFIG){emit('cloud-state',{status:'error',message:'ยังไม่ได้ตั้งค่าคลาวด์'})}
+else{
+  try{
+    const B='https://www.gstatic.com/firebasejs/13.3.0/';
+    const [A0,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=A0.initializeApp(CONFIG);
+    let db;
+    try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+    const auth=A.getAuth(app);
+    let uid=null,stop=null;
+    const col=()=>F.collection(db,'users',uid,'scores');
+    window.cloudApi={
+      signIn:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
+      signOut:()=>A.signOut(auth),
+      newId:()=>F.doc(col()).id,
+      put:(id,d)=>F.setDoc(F.doc(col(),id),{subject:d.subject,score:d.score,date:d.date,detail:d.detail,createdAt:F.serverTimestamp()}),
+      update:(id,d)=>F.updateDoc(F.doc(col(),id),d),
+      remove:id=>F.deleteDoc(F.doc(col(),id))
+    };
+    A.onAuthStateChanged(auth,u=>{
+      if(stop){stop();stop=null}
+      uid=u?u.uid:null;
+      if(!u){emit('cloud-state',{status:'out'});return}
+      emit('cloud-state',{status:'in',name:u.displayName||u.email||''});
+      stop=F.onSnapshot(col(),snap=>{
+        emit('cloud-entries',snap.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,subject:String(x.subject),score:Number(x.score),date:String(x.date),t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}}).filter(e=>isFinite(e.score)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)));
+      },err=>emit('cloud-state',{status:'error',message:'โหลดคะแนนไม่สำเร็จ'}));
+    });
+  }catch(e){emit('cloud-state',{status:'error',message:'เชื่อมต่อคลาวด์ไม่สำเร็จ'})}
+}
 </script>
 </body>
 </html>
