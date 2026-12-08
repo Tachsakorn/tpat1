@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>คิดคะแนน TPAT1 TGAT A-Level</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="face.webp" as="image">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd9e6,#3b1f2c);--bg2:light-dark(#ffeaf1,#4a2738);--card:light-dark(#fffafc,#2b1720);--ink:light-dark(#5a2640,#ffe6ef);--mute:light-dark(#a06582,#d9a6bd);--line:light-dark(#f7c6d8,#5a3445);--pink:light-dark(#ff6fa3,#ff8db8);--ok:light-dark(#ff6fa3,#ff8db8);--bad:light-dark(#8a2a4c,#ffb3c9);--blank:light-dark(#fff0f5,#3a2230);--hi:light-dark(#ffe27a,#ffd84d)}
+:root{color-scheme:light dark;--bg:#ffd9e6;--bg2:#ffeaf1;--card:#fffafc;--ink:#5a2640;--mute:#a06582;--line:#f7c6d8;--pink:#ff6fa3;--ok:#ff6fa3;--bad:#8a2a4c;--blank:#fff0f5;--hi:#ffe27a}
+@media (prefers-color-scheme:dark){:root{--bg:#3b1f2c;--bg2:#4a2738;--card:#2b1720;--ink:#ffe6ef;--mute:#d9a6bd;--line:#5a3445;--pink:#ff8db8;--ok:#ff8db8;--bad:#ffb3c9;--blank:#3a2230;--hi:#ffd84d}}
+:root[data-theme=light]{--bg:#ffd9e6;--bg2:#ffeaf1;--card:#fffafc;--ink:#5a2640;--mute:#a06582;--line:#f7c6d8;--pink:#ff6fa3;--ok:#ff6fa3;--bad:#8a2a4c;--blank:#fff0f5;--hi:#ffe27a}:root[data-theme=dark]{--bg:#3b1f2c;--bg2:#4a2738;--card:#2b1720;--ink:#ffe6ef;--mute:#d9a6bd;--line:#5a3445;--pink:#ff8db8;--ok:#ff8db8;--bad:#ffb3c9;--blank:#3a2230;--hi:#ffd84d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.55 "Mali","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(circle at 1px 1px,var(--bg2) 2.5px,transparent 3px) 0 0/26px 26px;min-height:100vh}
+body{margin:0;color:var(--ink);font:16px/1.55 "Mali","IBM Plex Sans Thai",-apple-system,system-ui,sans-serif;overflow-x:hidden;background:var(--bg) radial-gradient(circle at 1px 1px,var(--bg2) 2.5px,transparent 3px) 0 0/26px 26px;min-height:100vh}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -20,8 +22,8 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-.wrap{max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));height:100dvh;min-height:520px;display:flex;flex-direction:column}
-h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;text-align:center;text-wrap:balance}
+.wrap{max-width:520px;margin:0 auto;padding:12px 16px 84px;padding:max(12px,env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column}
+h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;text-align:center;text-wrap:balance}
 .sub{margin:2px 0 0;text-align:center;color:var(--mute);font-size:13.5px}
 .sub b{background:var(--hi);color:#5a2640;padding:0 8px;border-radius:999px;font-weight:500;white-space:nowrap}
 .scene{display:block;width:100%;flex:1 1 140px;min-height:0;max-height:270px;margin:4px auto -2px;position:relative;z-index:1}
@@ -29,9 +31,9 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 .fly.b2{animation-delay:-1.2s;animation-duration:4.2s}
 .fly.b3{animation-delay:-2.4s}
 @keyframes flap{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:2px 16px 4px;flex:none}
+.chips{display:flex;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:2px 16px 4px;flex:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
+.chips button{flex:none;margin-right:6px;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
 </style>
 <main class="wrap">
@@ -96,27 +98,29 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
   </svg>
 
 <style>
-.card{flex:none;position:relative;background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:clamp(14px,3.5vw,20px) clamp(16px,4vw,24px) 6px;box-shadow:0 8px 0 var(--line)}
-.score{display:flex;flex-direction:column;align-items:center;gap:2px}
-.big{font-size:clamp(44px,min(14vw,8dvh),72px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--pink)}
+.card{flex:none;position:relative;background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:16px 20px 6px;padding:clamp(14px,3.5vw,20px) clamp(16px,4vw,24px) 6px;box-shadow:0 8px 0 var(--line)}
+.score{display:flex;flex-direction:column;align-items:center}
+.big{font-size:56px;font-size:clamp(44px,min(14vw,8vh),72px);font-size:clamp(44px,min(14vw,8dvh),72px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--pink)}
 .big.neg{color:var(--bad)}
 .of{color:var(--mute);font-size:15px;white-space:nowrap}
 .calc{margin:4px 0 10px;text-align:center;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .avg{margin:-6px 0 10px;text-align:center;font-size:13px;color:var(--ink)}
 .avg b{color:var(--pink)}
-.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:8px}
-.strip i{aspect-ratio:1;border-radius:50%;background:var(--blank);border:1.5px solid var(--line);transition:background .2s}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));grid-gap:4px;gap:4px;margin-bottom:8px}
+.strip i{height:0;padding-bottom:100%;border-radius:50%;background:var(--blank);border:1.5px solid var(--line);transition:background .2s}
 .strip i.o{background:var(--ok);border-color:var(--ok)}
 .strip i.x{background:var(--bad);border-color:var(--bad)}
 .bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--blank);border:1.5px solid var(--line);margin:2px 0 10px}
 .bar span{height:100%;transition:width .25s}
 .bar .o{background:var(--ok)}.bar .x{background:var(--bad)}
-.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:4px}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:4px}
+.legend span{margin:0 7px}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--c);border:1.5px solid var(--line)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-top:2px dashed var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:2px dashed var(--line)}
 .lb{font-weight:500;font-size:16.5px;line-height:1.3}
 .lb small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
-.step{display:flex;align-items:center;gap:6px;flex:none}
+.step{display:flex;align-items:center;flex:none;margin-left:12px}
+.step input{margin:0 6px}
 .step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--blank);font-weight:700;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
 .step button:hover{background:var(--line)}
 .step button:active{transform:scale(.92)}
@@ -128,11 +132,46 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 .msg:empty{display:none}
 .reset{display:block;flex:none;margin:12px auto 0;background:var(--card);border:2px solid var(--line);border-radius:999px;color:var(--mute);font-size:14px;cursor:pointer;padding:0 22px;min-height:38px}
 .reset:hover{color:var(--ink)}
+.panel{flex:none}
 @media (max-height:720px){.row{padding:4px 0}.step button{width:40px;height:40px}.step input{height:40px;width:58px}.blank{width:150px}.calc{margin:2px 0 8px}.reset{min-height:34px;margin-top:8px}.sub{font-size:12.5px}}
 @media (max-height:640px){.lb small{display:none}}
+@media (min-width:700px){
+  .wrap{max-width:820px;padding-left:32px;padding-right:32px;padding-bottom:104px;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  h1{font-size:34px}.sub{font-size:15px}
+  .chips{justify-content:center;flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0}
+  .chips button{margin:0 4px 8px;min-height:42px;padding:0 18px;font-size:15px}
+  .wrap{justify-content:center}
+  .scene{flex:0 1 auto;height:40vh;max-height:420px;min-height:120px}
+  .card{display:flex;align-items:center;padding:26px 30px;border-radius:30px}
+  .res{flex:1 1 0;padding-right:30px;border-right:2px dashed var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  #rows{flex:1.4 1 0;padding-left:30px}
+  #rows .row:first-child{border-top:0}
+  .big{font-size:96px}.of{font-size:17px}.calc{font-size:15px}
+  .row{padding:10px 0}.lb{font-size:18px}.lb small{display:block;font-size:13.5px}
+  .step button{width:48px;height:48px}.step input{width:70px;height:48px;font-size:20px}
+  .blank{width:178px}
+  .nav{bottom:20px;bottom:calc(20px + env(safe-area-inset-bottom));padding:6px}
+  .nav button{min-height:50px;padding:0 30px;font-size:17px}
+  .ld img{width:240px}
+}
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-rows:auto auto auto minmax(0,1fr);grid-column-gap:48px;column-gap:48px;align-content:center}
+  h1,.sub,.chips{grid-column:1}
+  h1{grid-row:1;align-self:end}.sub{grid-row:2}.chips{grid-row:3}
+  .chips button{padding:0 13px;margin:0 3px 8px}
+  .scene{grid-column:1;grid-row:4;width:100%;height:100%;max-height:none;min-height:0;align-self:stretch;margin-top:12px}
+  .panel{grid-column:2;grid-row:1/5;align-self:center}
+  .card{display:block;padding:24px 28px 10px}
+  .res{padding:0 0 6px;border:0;display:block}
+  #rows{padding:0}
+  #rows .row:first-child{border-top:2px dashed var(--line)}
+}
+@media (min-width:700px) and (max-height:760px){.big{font-size:72px}.row{padding:6px 0}.scene{height:30vh}}
 </style>
+  <div class="panel">
   <section class="card" aria-label="เครื่องคิดคะแนน">
     <p class="msg" id="msg" role="status"></p>
+    <div class="res">
     <div class="score" aria-live="polite">
       <span class="big" id="score">0</span><span class="of">จาก 100 คะแนน</span>
     </div>
@@ -145,17 +184,20 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
       <span style="--c:var(--bad)" id="lgX"></span>
       <span style="--c:var(--blank)" id="lgB"></span>
     </div>
+    </div>
     <div id="rows"></div>
   </section>
   <button type="button" class="reset" id="reset">ล้างค่า</button>
+  </div>
 </main>
 
 <style>
-.nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--card);border:2.5px solid var(--line);border-radius:999px;box-shadow:0 6px 0 var(--line),0 10px 24px rgba(90,38,64,.12);z-index:5}
-.nav button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.nav{position:fixed;left:50%;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:5px;background:var(--card);border:2.5px solid var(--line);border-radius:999px;box-shadow:0 6px 0 var(--line),0 10px 24px rgba(90,38,64,.12);z-index:5}
+.nav button{margin:0 2px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--mute)}
 .nav button[aria-current=page]{background:var(--pink);color:#fff;font-weight:700}
-.ld{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
-.ld.on{opacity:1;visibility:visible;transition:opacity .15s}
+.ld{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:flex;align-items:center;justify-content:center;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.ld.on{opacity:1;visibility:visible;transition:opacity .15s;animation:ldout .2s 2.5s forwards}
+@keyframes ldout{to{opacity:0;visibility:hidden}}
 .ld img{width:min(46vw,190px);height:auto;filter:drop-shadow(0 8px 14px rgba(90,38,64,.18))}
 .ld.on img{animation:spin .95s cubic-bezier(.55,.05,.35,1) both}
 @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -168,7 +210,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
 <div class="ld on" id="ld" aria-hidden="true"><img src="face.webp" alt="" width="480" height="480"></div>
 
 <script>
-{
+try{
   const $=id=>document.getElementById(id);
   const KEY='tpat1-link-calc', KEY2='score-calc-v2';
   const r2=n=>Math.round(n*100)/100;
@@ -190,14 +232,13 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
       {id:'tgat3',name:'TGAT3 การทำงาน',note:'60 ข้อ เต็ม 100 · คิดแบบประมาณ',groups:[part('นวัตกรรม',1),part('แก้ปัญหา',2),part('อารมณ์',3),part('สังคม',4)]}
     ]},
     alevel:{title:'คิดคะแนน A-Level',subs:[
-      sci3('math1','คณิต 1'),sci3('math2','คณิต 2'),
-      {id:'sci',name:'วิทย์ประยุกต์',note:'30 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(26,3.2,'ปรนัย ตอบถูก'),cx(4,4.2,2.1)]},
       sci3('phy','ฟิสิกส์'),
       {id:'chem',name:'เคมี',note:'35 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(30,2.5,'ปรนัย ตอบถูก'),num(5,5)]},
       {id:'bio',name:'ชีวะ',note:'40 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(35,2.4,'ปรนัย ตอบถูก'),cx(5,3.2,1.6)]},
-      {id:'soc',name:'สังคม',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
+      sci3('math1','คณิต 1'),
+      {id:'eng',name:'อังกฤษ',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]},
       {id:'thai',name:'ไทย',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
-      {id:'eng',name:'อังกฤษ',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]}
+      {id:'soc',name:'สังคม',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]}
     ]}
   };
 
@@ -210,7 +251,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
     if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)tp={n,o:s.o,x:s.x};
   }catch(e){}
 
-  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'math1'},vals:{}};
+  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{}};
   try{const s=JSON.parse(localStorage.getItem(KEY2));if(s&&typeof s==='object'){
     if(PAGES[s.page])ui.page=s.page;
     if(s.sub)for(const p of ['tgat','alevel'])if(PAGES[p].subs.some(d=>d.id===s.sub[p]))ui.sub[p]=s.sub[p];
@@ -249,7 +290,8 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
     if(P.subs){
       chips.hidden=false;
       chips.innerHTML=P.subs.map(d=>`<button type="button" data-s="${d.id}" aria-pressed="${d.id===ui.sub[ui.page]}">${d.name}</button>`).join('');
-      chips.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+      const on=chips.querySelector('[aria-pressed=true]');
+      if(on)chips.scrollLeft=on.offsetLeft-(chips.clientWidth-on.offsetWidth)/2;
     }else chips.hidden=true;
     const tpat=ui.page==='tpat1';
     strip.hidden=!tpat;$('legend').hidden=!tpat;
@@ -361,7 +403,7 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
   if(PAGES[start])ui.page=start;
   build();
   setTimeout(()=>ld.classList.remove('on'),SPIN);
-}
+}catch(e){var l=document.getElementById('ld');if(l)l.className='ld'}
 </script>
 </body>
 </html>
