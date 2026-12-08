@@ -2,34 +2,42 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>คิดคะแนน TPAT1 เชื่อมโยง</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>คิดคะแนน TPAT1 TGAT A-Level</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="face.webp" as="image">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd9e6,#3b1f2c);--bg2:light-dark(#ffeaf1,#4a2738);--card:light-dark(#fffafc,#2b1720);--ink:light-dark(#5a2640,#ffe6ef);--mute:light-dark(#a06582,#d9a6bd);--line:light-dark(#f7c6d8,#5a3445);--pink:light-dark(#ff6fa3,#ff8db8);--ok:light-dark(#ff6fa3,#ff8db8);--bad:light-dark(#8a2a4c,#ffb3c9);--blank:light-dark(#fff0f5,#3a2230);--hi:light-dark(#ffe27a,#ffd84d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:16px/1.55 "Mali","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(circle at 1px 1px,var(--bg2) 2.5px,transparent 3px) 0 0/26px 26px;min-height:100vh}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:520px;margin:0 auto;padding:clamp(12px,3dvh,28px) 16px clamp(14px,3dvh,28px);height:100dvh;min-height:520px;display:flex;flex-direction:column}
-h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;text-align:center;text-wrap:balance;color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));height:100dvh;min-height:520px;display:flex;flex-direction:column}
+h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;text-align:center;text-wrap:balance}
 .sub{margin:2px 0 0;text-align:center;color:var(--mute);font-size:13.5px}
 .sub b{background:var(--hi);color:#5a2640;padding:0 8px;border-radius:999px;font-weight:500;white-space:nowrap}
-.scene{display:block;width:100%;flex:1 1 150px;min-height:100px;max-height:290px;margin:6px auto -2px;position:relative;z-index:1}
+.scene{display:block;width:100%;flex:1 1 140px;min-height:0;max-height:270px;margin:4px auto -2px;position:relative;z-index:1}
 .fly{animation:flap 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .fly.b2{animation-delay:-1.2s;animation-duration:4.2s}
 .fly.b3{animation-delay:-2.4s}
 @keyframes flap{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:2px 16px 4px;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
 </style>
 <main class="wrap">
-  <h1>คิดคะแนน TPAT1 พาร์ทเชื่อมโยง</h1>
-  <p class="sub"><span id="subN">40</span> ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด <b>−3</b> · ไม่ตอบ 0</p>
+  <h1 id="title">คิดคะแนน</h1>
+  <p class="sub" id="sub">&nbsp;</p>
+  <div class="chips" id="chips" role="group" aria-label="เลือกวิชา" hidden></div>
 
   <svg class="scene" viewBox="12 0 330 178" role="img" aria-label="สติกเกอร์ซูชิแซลมอน ซูชิทูน่า กระปุกเนยถั่ว และผีเสื้อ">
     <defs>
@@ -88,156 +96,273 @@ h1{margin:0;font-size:clamp(21px,5.6vw,30px);line-height:1.15;font-weight:700;te
   </svg>
 
 <style>
-.card{position:relative;background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:clamp(14px,3.5vw,22px) clamp(16px,4vw,24px) 8px;box-shadow:0 8px 0 var(--line)}
+.card{flex:none;position:relative;background:var(--card);border:2.5px solid var(--line);border-radius:24px;padding:clamp(14px,3.5vw,20px) clamp(16px,4vw,24px) 6px;box-shadow:0 8px 0 var(--line)}
 .score{display:flex;flex-direction:column;align-items:center;gap:2px}
-.big{font-size:clamp(44px,min(14vw,8.5dvh),76px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--pink)}
+.big{font-size:clamp(44px,min(14vw,8dvh),72px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--pink)}
 .big.neg{color:var(--bad)}
 .of{color:var(--mute);font-size:15px;white-space:nowrap}
-.calc{margin:4px 0 12px;text-align:center;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
-.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:10px}
-.strip i{aspect-ratio:1;border-radius:50%;background:var(--blank);border:1.5px solid var(--line);transition:background .2s,transform .2s}
+.calc{margin:4px 0 10px;text-align:center;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.avg{margin:-6px 0 10px;text-align:center;font-size:13px;color:var(--ink)}
+.avg b{color:var(--pink)}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.strip i{aspect-ratio:1;border-radius:50%;background:var(--blank);border:1.5px solid var(--line);transition:background .2s}
 .strip i.o{background:var(--ok);border-color:var(--ok)}
 .strip i.x{background:var(--bad);border-color:var(--bad)}
-.bar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--blank);border:1.5px solid var(--line);margin:6px 0 12px}
-.bar span{height:100%;transition:width .2s}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--blank);border:1.5px solid var(--line);margin:2px 0 10px}
+.bar span{height:100%;transition:width .25s}
 .bar .o{background:var(--ok)}.bar .x{background:var(--bad)}
-.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:4px}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--c);border:1.5px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-top:2px dashed var(--line)}
+.lb{font-weight:500;font-size:16.5px;line-height:1.3}
+.lb small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--blank);font-weight:700;font-size:22px;line-height:1;cursor:pointer;transition:transform .1s}
+.step button:hover{background:var(--line)}
+.step button:active{transform:scale(.92)}
+.step button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.step input{width:62px;height:44px;text-align:center;font:700 18px/1 inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.blank{flex:none;width:162px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;white-space:nowrap}
+.msg{position:absolute;left:50%;top:-14px;transform:translateX(-50%);margin:0;max-width:92%;padding:3px 12px;border-radius:999px;background:var(--hi);color:#5a2640;font-size:12.5px;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.msg:empty{display:none}
+.reset{display:block;flex:none;margin:12px auto 0;background:var(--card);border:2px solid var(--line);border-radius:999px;color:var(--mute);font-size:14px;cursor:pointer;padding:0 22px;min-height:38px}
+.reset:hover{color:var(--ink)}
+@media (max-height:720px){.row{padding:4px 0}.step button{width:40px;height:40px}.step input{height:40px;width:58px}.blank{width:150px}.calc{margin:2px 0 8px}.reset{min-height:34px;margin-top:8px}.sub{font-size:12.5px}}
+@media (max-height:640px){.lb small{display:none}}
 </style>
   <section class="card" aria-label="เครื่องคิดคะแนน">
+    <p class="msg" id="msg" role="status"></p>
     <div class="score" aria-live="polite">
       <span class="big" id="score">0</span><span class="of">จาก 100 คะแนน</span>
     </div>
     <p class="calc" id="calc">&nbsp;</p>
-
+    <p class="avg" id="avg" hidden></p>
     <div class="strip" id="strip" aria-hidden="true"></div>
-    <div class="bar" id="bar" aria-hidden="true" hidden><span class="o" id="barO"></span><span class="x" id="barX"></span></div>
-    <div class="legend">
-      <span style="--c:var(--ok)" id="lgO">ถูก 0</span>
-      <span style="--c:var(--bad)" id="lgX">ผิด 0</span>
-      <span style="--c:var(--blank)" id="lgB">ไม่ตอบ 40</span>
+    <div class="bar" id="bar" aria-hidden="true"><span class="o" id="barO"></span><span class="x" id="barX"></span></div>
+    <div class="legend" id="legend">
+      <span style="--c:var(--ok)" id="lgO"></span>
+      <span style="--c:var(--bad)" id="lgX"></span>
+      <span style="--c:var(--blank)" id="lgB"></span>
     </div>
-
-<style>
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:2px dashed var(--line)}
-.row .lb{font-weight:500;font-size:17px}
-.row small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.step{display:flex;align-items:center;gap:6px;flex:none}
-.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--blank);color:var(--ink);font:700 22px/1 inherit;cursor:pointer;transition:transform .1s}
-.step button:hover{background:var(--line)}
-.step button:active{transform:scale(.92)}
-.step button:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.step input{width:64px;height:44px;text-align:center;font:700 18px/1 inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
-.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.blank{flex:none;width:164px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;white-space:nowrap}
-.msg{position:absolute;left:0;right:0;top:10px;margin:0;font-size:12px;line-height:1.3;text-align:center;color:var(--bad)}
-.reset{display:block;flex:none;margin:clamp(10px,2dvh,18px) auto 0;background:var(--card);border:2px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;padding:0 22px;min-height:40px}
-.reset:hover{color:var(--ink)}
-@media (max-height:680px){.row{padding:5px 0}.step button{width:40px;height:40px}.step input{height:40px;width:58px}.blank{width:150px}.calc{margin:2px 0 8px}.reset{min-height:36px}.scene{min-height:80px}.sub{font-size:12.5px}}
-@media (max-height:640px){.row small{display:none}.row{padding:4px 0}}
-.card{flex:none}
-</style>
-    <div class="row">
-      <label class="lb" for="n">จำนวนข้อ<small>ทั้งหมด 1–150 ข้อ</small></label>
-      <div class="step">
-        <button type="button" data-t="n" data-d="-1" aria-label="ลดจำนวนข้อ">−</button>
-        <input id="n" type="number" inputmode="numeric" min="1" max="150" value="40">
-        <button type="button" data-t="n" data-d="1" aria-label="เพิ่มจำนวนข้อ">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <label class="lb" for="o">ตอบถูก<small>+2.5 ต่อข้อ</small></label>
-      <div class="step">
-        <button type="button" data-t="o" data-d="-1" aria-label="ลดข้อที่ถูก">−</button>
-        <input id="o" type="number" inputmode="numeric" min="0" max="40" value="0">
-        <button type="button" data-t="o" data-d="1" aria-label="เพิ่มข้อที่ถูก">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <label class="lb" for="x">ตอบผิด<small>−3 ต่อข้อ</small></label>
-      <div class="step">
-        <button type="button" data-t="x" data-d="-1" aria-label="ลดข้อที่ผิด">−</button>
-        <input id="x" type="number" inputmode="numeric" min="0" max="40" value="0">
-        <button type="button" data-t="x" data-d="1" aria-label="เพิ่มข้อที่ผิด">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <span class="lb">ไม่ตอบ<small>นับให้เอง · 0 คะแนน</small></span>
-      <span class="blank" id="b">40 ข้อ</span>
-    </div>
-    <p class="msg" id="msg" role="status"></p>
+    <div id="rows"></div>
   </section>
   <button type="button" class="reset" id="reset">ล้างค่า</button>
-
-
 </main>
+
+<style>
+.nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--card);border:2.5px solid var(--line);border-radius:999px;box-shadow:0 6px 0 var(--line),0 10px 24px rgba(90,38,64,.12);z-index:5}
+.nav button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.nav button[aria-current=page]{background:var(--pink);color:#fff;font-weight:700}
+.ld{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.ld.on{opacity:1;visibility:visible;transition:opacity .15s}
+.ld img{width:min(46vw,190px);height:auto;filter:drop-shadow(0 8px 14px rgba(90,38,64,.18))}
+.ld.on img{animation:spin .95s cubic-bezier(.55,.05,.35,1) both}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+</style>
+<nav class="nav" id="nav" aria-label="เลือกการสอบ">
+  <button type="button" data-p="tpat1">TPAT1</button>
+  <button type="button" data-p="tgat">TGAT</button>
+  <button type="button" data-p="alevel">A-Level</button>
+</nav>
+<div class="ld on" id="ld" aria-hidden="true"><img src="face.webp" alt="" width="480" height="480"></div>
 
 <script>
 {
-  const MAX=150, DOTS=40, DEF=40, R=2.5, W=3, KEY='tpat1-link-calc';
   const $=id=>document.getElementById(id);
-  const inp={n:$('n'),o:$('o'),x:$('x')};
-  const strip=$('strip');
-  strip.innerHTML=Array.from({length:DOTS},()=>'<i></i>').join('');
-  const dots=strip.children;
-  const fmt=n=>(Math.round(n*10)/10).toLocaleString('th-TH',{maximumFractionDigits:1});
-  const ok=v=>Number.isInteger(v)&&v>=0;
+  const KEY='tpat1-link-calc', KEY2='score-calc-v2';
+  const r2=n=>Math.round(n*100)/100;
+  const fmt=n=>r2(n).toLocaleString('th-TH',{maximumFractionDigits:2});
 
-  let st={n:DEF,o:0,x:0};
+  const mc=(n,p,label='ตอบถูก')=>({n,rows:[{label,hint:`ข้อละ ${fmt(p)} · ${n} ข้อ`,p}]});
+  const num=(n,p)=>({n,rows:[{label:'เติมตัวเลข',hint:`ข้อละ ${fmt(p)} · ${n} ข้อ`,p}]});
+  const cx=(n,full,half)=>({n,rows:[
+    {label:'เชิงซ้อน ถูกครบ 3',hint:`ข้อละ ${fmt(full)} · ${n} ข้อ`,p:full},
+    {label:'เชิงซ้อน ถูก 2 ใน 3',hint:`ข้อละ ${fmt(half)}`,p:half}]});
+  const part=(name,i)=>({n:15,rows:[{label:`พาร์ท ${i} ${name}`,hint:'ได้กี่ข้อ จาก 15',p:25/15}]});
+  const lang=(name)=>({id:name,name,note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]});
+  const sci3=(id,name)=>({id,name,note:'30 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(25,3,'ปรนัย ตอบถูก'),num(5,5)]});
+
+  const PAGES={
+    tpat1:{title:'คิดคะแนน TPAT1 พาร์ทเชื่อมโยง'},
+    tgat:{title:'คิดคะแนน TGAT',subs:[
+      {id:'tgat1',name:'TGAT1 อังกฤษ',note:'60 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(60,100/60)]},
+      {id:'tgat2',name:'TGAT2 เหตุผล',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]},
+      {id:'tgat3',name:'TGAT3 การทำงาน',note:'60 ข้อ เต็ม 100 · คิดแบบประมาณ',groups:[part('นวัตกรรม',1),part('แก้ปัญหา',2),part('อารมณ์',3),part('สังคม',4)]}
+    ]},
+    alevel:{title:'คิดคะแนน A-Level',subs:[
+      sci3('math1','คณิต 1'),sci3('math2','คณิต 2'),
+      {id:'sci',name:'วิทย์ประยุกต์',note:'30 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(26,3.2,'ปรนัย ตอบถูก'),cx(4,4.2,2.1)]},
+      sci3('phy','ฟิสิกส์'),
+      {id:'chem',name:'เคมี',note:'35 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(30,2.5,'ปรนัย ตอบถูก'),num(5,5)]},
+      {id:'bio',name:'ชีวะ',note:'40 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(35,2.4,'ปรนัย ตอบถูก'),cx(5,3.2,1.6)]},
+      {id:'soc',name:'สังคม',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
+      {id:'thai',name:'ไทย',note:'50 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(50,2)]},
+      {id:'eng',name:'อังกฤษ',note:'80 ข้อ เต็ม 100 · ไม่ติดลบ',groups:[mc(80,1.25)]},
+      lang('ฝรั่งเศส'),lang('เยอรมัน'),lang('ญี่ปุ่น'),lang('เกาหลี'),lang('จีน'),lang('บาลี'),lang('สเปน')
+    ]}
+  };
+
+  const T={MAX:150,DOTS:40,DEF:40,R:2.5,W:3};
+  let tp={n:T.DEF,o:0,x:0};
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
-    const n=s&&ok(s.n)&&s.n>=1&&s.n<=MAX?s.n:DEF;
-    if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)st={n,o:s.o,x:s.x};
+    const ok=v=>Number.isInteger(v)&&v>=0;
+    const n=s&&ok(s.n)&&s.n>=1&&s.n<=T.MAX?s.n:T.DEF;
+    if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)tp={n,o:s.o,x:s.x};
   }catch(e){}
 
-  function set(k,v,fromInput){
-    let n=Number.isFinite(v)?Math.round(v):0;
-    let note='';
-    if(k==='n'){
-      if(n<1)n=1;
-      if(n>MAX){n=MAX;note=`ตั้งได้สูงสุด ${MAX} ข้อนะ`}
-      st.n=n;
-      if(st.o+st.x>n){st.x=Math.max(0,n-st.o);st.o=Math.min(st.o,n)}
+  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'math1'},vals:{}};
+  try{const s=JSON.parse(localStorage.getItem(KEY2));if(s&&typeof s==='object'){
+    if(PAGES[s.page])ui.page=s.page;
+    if(s.sub)for(const p of ['tgat','alevel'])if(PAGES[p].subs.some(d=>d.id===s.sub[p]))ui.sub[p]=s.sub[p];
+    if(s.vals&&typeof s.vals==='object')ui.vals=s.vals;
+  }}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tp));localStorage.setItem(KEY2,JSON.stringify(ui))}catch(e){}};
+
+  const strip=$('strip');
+  strip.innerHTML=Array.from({length:T.DOTS},()=>'<i></i>').join('');
+  const dots=strip.children;
+
+  const stepper=(k,label,hint,max,min=0)=>`<div class="row">
+      <label class="lb" for="f-${k}">${label}<small>${hint}</small></label>
+      <div class="step">
+        <button type="button" data-k="${k}" data-d="-1" aria-label="ลด ${label}">−</button>
+        <input id="f-${k}" data-k="${k}" type="number" inputmode="numeric" min="${min}" max="${max}" value="0">
+        <button type="button" data-k="${k}" data-d="1" aria-label="เพิ่ม ${label}">+</button>
+      </div>
+    </div>`;
+
+  const subDef=()=>PAGES[ui.page].subs.find(d=>d.id===ui.sub[ui.page]);
+  function vals(d){
+    let v=ui.vals[d.id];
+    const ok=Array.isArray(v)&&v.length===d.groups.length&&v.every((g,i)=>Array.isArray(g)&&g.length===d.groups[i].rows.length&&g.every(x=>Number.isInteger(x)&&x>=0)&&g.reduce((a,b)=>a+b,0)<=d.groups[i].n);
+    if(!ok)v=ui.vals[d.id]=d.groups.map(g=>g.rows.map(()=>0));
+    return v;
+  }
+  const subScore=d=>{const v=vals(d);return d.groups.reduce((a,g,gi)=>a+g.rows.reduce((b,r,ri)=>b+v[gi][ri]*r.p,0),0)};
+
+  function build(){
+    const P=PAGES[ui.page];
+    $('title').textContent=P.title;
+    document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.p===ui.page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    $('msg').textContent='';
+    const chips=$('chips');
+    if(P.subs){
+      chips.hidden=false;
+      chips.innerHTML=P.subs.map(d=>`<button type="button" data-s="${d.id}" aria-pressed="${d.id===ui.sub[ui.page]}">${d.name}</button>`).join('');
+      chips.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+    }else chips.hidden=true;
+    const tpat=ui.page==='tpat1';
+    strip.hidden=!tpat;$('legend').hidden=!tpat;
+    if(tpat){
+      $('rows').innerHTML=stepper('n','จำนวนข้อ',`ทั้งหมด 1–${T.MAX} ข้อ`,T.MAX,1)+stepper('o','ตอบถูก','+2.5 ต่อข้อ',T.MAX)+stepper('x','ตอบผิด','−3 ต่อข้อ',T.MAX)+
+        `<div class="row"><span class="lb">ไม่ตอบ<small>นับให้เอง · 0 คะแนน</small></span><span class="blank" id="blank"></span></div>`;
     }else{
-      const cap=st.n-st[k==='o'?'x':'o'];
+      const d=subDef();
+      $('rows').innerHTML=d.groups.map((g,gi)=>g.rows.map((r,ri)=>stepper(`${gi}-${ri}`,r.label,r.hint,g.n)).join('')).join('');
+    }
+    render();
+  }
+
+  function render(skip){
+    let s,max,calc,parts=[];
+    if(ui.page==='tpat1'){
+      const {n,o,x}=tp,b=n-o-x;s=o*T.R-x*T.W;
+      $('sub').innerHTML=`${n} ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด <b>−3</b> · ไม่ตอบ 0`;
+      calc=`${o} × 2.5 − ${x} × 3 = ${fmt(o*T.R)} − ${fmt(x*T.W)}`;
+      $('blank').textContent=`${b} ข้อ`;
+      $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด ${x}`;$('lgB').textContent=`ไม่ตอบ ${b}`;
+      const useBar=n>T.DOTS;strip.hidden=useBar;$('bar').hidden=!useBar;
+      if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width=x/n*100+'%'}
+      else for(let i=0;i<T.DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
+      for(const k of ['n','o','x']){const f=$('f-'+k);if(k!==skip)f.value=tp[k];if(k!=='n')f.max=n}
+      document.querySelectorAll('#rows .step button').forEach(btn=>{
+        const k=btn.dataset.k,d=+btn.dataset.d;
+        btn.disabled=k==='n'?(d<0?n<=1:n>=T.MAX):(d<0?tp[k]<=0:o+x>=n);
+      });
+      $('avg').hidden=true;
+    }else{
+      const d=subDef(),v=vals(d);
+      s=subScore(d);
+      $('sub').textContent=d.note;
+      const by=new Map();
+      d.groups.forEach((g,gi)=>g.rows.forEach((r,ri)=>{const c=v[gi][ri];if(c)by.set(r.p,(by.get(r.p)||0)+c);
+        const f=$(`f-${gi}-${ri}`);if(`${gi}-${ri}`!==skip)f.value=c;
+        const used=g.rows.reduce((a,_,j)=>a+v[gi][j],0);
+        f.closest('.row').querySelectorAll('button').forEach(btn=>btn.disabled=+btn.dataset.d<0?c<=0:used>=g.n);
+      }));
+      const terms=[...by].map(([p,c])=>`${c} × ${fmt(p)}`);
+      calc=terms.length?`${terms.join(' + ')} = ${fmt(s)}`:'ยังไม่ได้กรอก';
+      $('bar').hidden=false;$('barO').style.width=Math.min(100,Math.max(0,s))+'%';$('barX').style.width='0';
+      if(ui.page==='tgat'){
+        const t=PAGES.tgat.subs.map(subScore);
+        $('avg').hidden=false;
+        $('avg').innerHTML=`TGAT รวม (เฉลี่ย 3 พาร์ท) <b>${fmt((t[0]+t[1]+t[2])/3)}</b>`;
+      }else $('avg').hidden=true;
+    }
+    const el=$('score');el.textContent=fmt(s);el.classList.toggle('neg',s<0);
+    $('calc').textContent=calc;
+    save();
+  }
+
+  function set(k,v,fromInput){
+    let n=Number.isFinite(v)?Math.round(v):0,note='';
+    if(ui.page==='tpat1'){
+      if(k==='n'){
+        if(n<1)n=1;
+        if(n>T.MAX){n=T.MAX;note=`ตั้งได้สูงสุด ${T.MAX} ข้อนะ`}
+        tp.n=n;
+        if(tp.o+tp.x>n){tp.x=Math.max(0,n-tp.o);tp.o=Math.min(tp.o,n)}
+      }else{
+        const cap=tp.n-tp[k==='o'?'x':'o'];
+        if(n<0)n=0;
+        if(n>cap){n=cap;note=`ถูก + ผิด รวมกันได้ไม่เกิน ${tp.n} ข้อนะ`}
+        tp[k]=n;
+      }
+    }else{
+      const d=subDef(),v=vals(d),[gi,ri]=k.split('-').map(Number),g=d.groups[gi];
+      const cap=g.n-g.rows.reduce((a,_,j)=>j===ri?a:a+v[gi][j],0);
       if(n<0)n=0;
-      if(n>cap){n=cap;note=`ถูก + ผิด รวมกันได้ไม่เกิน ${st.n} ข้อนะ`}
-      st[k]=n;
+      if(n>cap){n=cap;note=g.rows.length>1?`ข้อเชิงซ้อนรวมกันได้ไม่เกิน ${g.n} ข้อนะ`:`ส่วนนี้มีแค่ ${g.n} ข้อนะ`}
+      v[gi][ri]=n;
     }
     $('msg').textContent=note;
     render(fromInput?k:null);
   }
 
-  function render(skip){
-    const {n,o,x}=st, b=n-o-x, s=o*R-x*W;
-    for(const k of ['n','o','x'])if(k!==skip)inp[k].value=st[k];
-    inp.o.max=inp.x.max=n;
-    $('subN').textContent=n;
-    const el=$('score');el.textContent=fmt(s);el.classList.toggle('neg',s<0);
-    $('calc').textContent=`${o} × 2.5 − ${x} × 3 = ${fmt(o*R)} − ${fmt(x*W)}`;
-    $('b').textContent=`${b} ข้อ`;
-    $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด ${x}`;$('lgB').textContent=`ไม่ตอบ ${b}`;
-    const useBar=n>DOTS;strip.hidden=useBar;$('bar').hidden=!useBar;
-    if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width=x/n*100+'%'}
-    else for(let i=0;i<DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
-    document.querySelectorAll('.step button').forEach(btn=>{
-      const k=btn.dataset.t,d=+btn.dataset.d;
-      btn.disabled=k==='n'?(d<0?n<=1:n>=MAX):(d<0?st[k]<=0:o+x>=n);
-    });
-    try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
-  }
+  const rows=$('rows');
+  rows.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+    const k=b.dataset.k,cur=+$('f-'+k).value||0;set(k,cur+ +b.dataset.d,false)});
+  rows.addEventListener('input',e=>{const f=e.target;if(f.dataset.k&&f.value!=='')set(f.dataset.k,parseFloat(f.value),true)});
+  rows.addEventListener('focusout',e=>{const f=e.target;if(f.dataset.k)set(f.dataset.k,parseFloat(f.value),false)});
+  rows.addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
 
-  document.querySelectorAll('.step button').forEach(btn=>btn.addEventListener('click',()=>{
-    const k=btn.dataset.t;set(k,st[k]+ +btn.dataset.d,false);
-  }));
-  for(const k of ['n','o','x']){
-    inp[k].addEventListener('input',()=>{if(inp[k].value!=='')set(k,parseFloat(inp[k].value),true)});
-    inp[k].addEventListener('blur',()=>set(k,parseFloat(inp[k].value),false));
-    inp[k].addEventListener('focus',()=>inp[k].select());
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;ui.sub[ui.page]=b.dataset.s;build()});
+  $('reset').addEventListener('click',()=>{
+    if(ui.page==='tpat1')tp={n:tp.n,o:0,x:0};else{const d=subDef();ui.vals[d.id]=d.groups.map(g=>g.rows.map(()=>0))}
+    $('msg').textContent='';render();
+  });
+
+  const ld=$('ld');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPIN=still?350:950;
+  let busy=false;
+  function go(p,push){
+    if(!PAGES[p]||busy)return;
+    if(p===ui.page&&!push){return}
+    busy=true;
+    ld.classList.remove('on');void ld.offsetWidth;ld.classList.add('on');
+    setTimeout(()=>{ui.page=p;build();if(push)history.replaceState(null,'','#'+p)},SPIN*0.45);
+    setTimeout(()=>{ld.classList.remove('on');busy=false},SPIN);
   }
-  $('reset').addEventListener('click',()=>{st={n:st.n,o:0,x:0};$('msg').textContent='';render()});
-  render();
+  $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!==ui.page)go(b.dataset.p,true)});
+  addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(PAGES[p]&&p!==ui.page)go(p,false)});
+
+  const start=location.hash.slice(1);
+  if(PAGES[start])ui.page=start;
+  build();
+  setTimeout(()=>ld.classList.remove('on'),SPIN);
 }
 </script>
 </body>
