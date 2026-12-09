@@ -314,13 +314,13 @@ try{
     ]}
   };
 
-  const T={MAX:150,DOTS:40,DEF:40,R:2.5,W:3};
+  const T={MAX:150,XMAX:160,DOTS:40,DEF:40,R:2.5,W:3};
   let tp={n:T.DEF,o:0,x:0};
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
     const ok=v=>Number.isInteger(v)&&v>=0;
     const n=s&&ok(s.n)&&s.n>=1&&s.n<=T.MAX?s.n:T.DEF;
-    if(s&&ok(s.o)&&ok(s.x)&&s.o+s.x<=n)tp={n,o:s.o,x:s.x};
+    if(s&&ok(s.o)&&ok(s.x)&&s.o<=n&&s.x<=T.XMAX)tp={n,o:s.o,x:s.x};
   }catch(e){}
 
   let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{},gsub:'tpat1',saved:{}};
@@ -374,8 +374,8 @@ try{
     const tpat=ui.page==='tpat1';
     strip.hidden=!tpat;$('legend').hidden=!tpat;
     if(tpat){
-      $('rows').innerHTML=stepper('n','จำนวนข้อ',`ทั้งหมด 1–${T.MAX} ข้อ`,T.MAX,1)+stepper('o','ตอบถูก','+2.5 ต่อข้อ',T.MAX)+stepper('x','ตอบผิด','−3 ต่อข้อ',T.MAX)+
-        `<div class="row"><span class="lb">ไม่ตอบ<small>นับให้เอง · 0 คะแนน</small></span><span class="blank" id="blank"></span></div>`;
+      $('rows').innerHTML=stepper('n','จำนวนข้อ',`ทั้งหมด 1–${T.MAX} ข้อ`,T.MAX,1)+stepper('o','ตอบถูก','+2.5 ต่อข้อ',T.MAX)+stepper('x','ตอบผิด / ตอบเกิน','−3 ต่อคำตอบ',T.XMAX)+
+        `<div class="row"><span class="lb">ตอบไม่ครบ<small>ข้อที่ไม่ได้ตอบถูก · 0 คะแนน</small></span><span class="blank" id="blank"></span></div>`;
     }else{
       const d=subDef();
       $('rows').innerHTML=d.groups.map((g,gi)=>g.rows.map((r,ri)=>stepper(`${gi}-${ri}`,r.label,r.hint,g.n)).join('')).join('');
@@ -387,18 +387,18 @@ try{
   function render(skip){
     let s,calc;
     if(ui.page==='tpat1'){
-      const {n,o,x}=tp,b=n-o-x;s=o*T.R-x*T.W;
-      $('sub').innerHTML=`${n} ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด <b>−3</b> · ไม่ตอบ 0`;
+      const {n,o,x}=tp,b=n-o;s=o*T.R-x*T.W;
+      $('sub').innerHTML=`${n} ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด/เกิน <b>−3</b>`;
       calc=`${o} × 2.5 − ${x} × 3 = ${fmt(o*T.R)} − ${fmt(x*T.W)}`;
       $('blank').textContent=`${b} ข้อ`;
-      $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด ${x}`;$('lgB').textContent=`ไม่ตอบ ${b}`;
+      $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด/เกิน ${x}`;$('lgB').textContent=`ตอบไม่ครบ ${b}`;
       const useBar=n>T.DOTS;strip.hidden=useBar;$('bar').hidden=!useBar;
-      if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width=x/n*100+'%'}
-      else for(let i=0;i<T.DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':i<o+x?'x':''}
+      if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width='0'}
+      else for(let i=0;i<T.DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':''}
       for(const k of ['n','o','x']){const f=$('f-'+k);if(k!==skip)f.value=tp[k];if(k!=='n')f.max=n}
       document.querySelectorAll('#rows .step button').forEach(btn=>{
         const k=btn.dataset.k,d=+btn.dataset.d;
-        btn.disabled=k==='n'?(d<0?n<=1:n>=T.MAX):(d<0?tp[k]<=0:o+x>=n);
+        btn.disabled=k==='n'?(d<0?n<=1:n>=T.MAX):d<0?tp[k]<=0:k==='o'?o>=n:x>=T.XMAX;
       });
       $('avg').hidden=true;
     }else{
@@ -431,13 +431,13 @@ try{
       if(k==='n'){
         if(n<1)n=1;
         if(n>T.MAX){n=T.MAX;note=`ตั้งได้สูงสุด ${T.MAX} ข้อนะ`}
-        if(fromInput&&n<tp.o+tp.x)return;
+        if(fromInput&&n<tp.o)return;
         tp.n=n;
-        if(tp.o+tp.x>n){tp.x=Math.max(0,n-tp.o);tp.o=Math.min(tp.o,n);note=`เหลือ ${n} ข้อ เลยปรับถูก/ผิดให้พอดี`}
+        if(tp.o>n){tp.o=n;note=`เหลือ ${n} ข้อ เลยปรับข้อถูกให้พอดี`}
       }else if(k==='o'||k==='x'){
-        const cap=tp.n-tp[k==='o'?'x':'o'];
+        const cap=k==='o'?tp.n:T.XMAX;
         if(n<0)n=0;
-        if(n>cap){n=cap;note=`ถูก + ผิด รวมกันได้ไม่เกิน ${tp.n} ข้อนะ`}
+        if(n>cap){n=cap;note=k==='o'?`ตอบถูกได้ไม่เกิน ${tp.n} ข้อนะ`:`ผิด/เกินใส่ได้สูงสุด ${T.XMAX}`}
         tp[k]=n;
       }else return;
     }else{
