@@ -174,7 +174,7 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
     <p class="msg" id="msg" role="status"></p>
     <div class="res">
     <div class="score" aria-live="polite">
-      <span class="big" id="score">0</span><span class="of">จาก 100 คะแนน</span>
+      <span class="big" id="score">0</span><span class="of" id="of">จาก 100 คะแนน</span>
     </div>
     <p class="calc" id="calc">&nbsp;</p>
     <p class="err" id="err" role="alert" hidden></p>
@@ -201,6 +201,11 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
 .lnk{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px 2px}
 .gview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:10px}
 .gbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border:2.5px solid var(--line);border-radius:24px;box-shadow:0 8px 0 var(--line);padding:14px 16px 10px}
+.mode{display:flex;justify-content:center;margin:0 0 8px}
+.mode button{min-height:34px;padding:0 16px;border:2px solid var(--line);background:var(--card);font-size:13.5px;cursor:pointer}
+.mode button:first-child{border-radius:999px 0 0 999px;border-right:0}.mode button:last-child{border-radius:0 999px 999px 0}
+.mode button[aria-pressed=true]{background:var(--pinkd);border-color:var(--pinkd);color:var(--onpink);font-weight:700}
+.list .v small{display:block;font-size:11.5px;font-weight:400;color:var(--mute);text-align:right;line-height:1.2}
 .stats{display:flex;justify-content:space-between;text-align:center;margin-bottom:6px}
 .stats div{flex:1 1 0}
 .stats b{display:block;font-size:24px;line-height:1.1;color:var(--pinkd);font-variant-numeric:tabular-nums}
@@ -222,10 +227,11 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .empty .save{width:auto;display:inline-block;padding:0 26px;margin-top:12px}
 @media (min-width:900px){
-  .gbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-column-gap:28px;column-gap:28px;padding:22px 26px}
-  .stats{grid-column:1;grid-row:1}.chart{grid-column:1;grid-row:2;min-height:260px}
-  .list{grid-column:2;grid-row:1/3;max-height:none;margin:0;border-top:0;border-left:2px dashed var(--line);padding-left:20px}
-  .gbox .empty{grid-column:1/3;grid-row:1/3}
+  .mode{grid-column:1;grid-row:1}
+  .gbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-column-gap:28px;column-gap:28px;padding:22px 26px}
+  .stats{grid-column:1;grid-row:2}.chart{grid-column:1;grid-row:3;min-height:260px}
+  .list{grid-column:2;grid-row:1/4;max-height:none;margin:0;border-top:0;border-left:2px dashed var(--line);padding-left:20px}
+  .gbox .empty{grid-column:1/3;grid-row:1/4}
 }
 body.g .scene,body.g .panel{display:none}
 @media (min-width:700px) and (min-height:641px){body.g .wrap{height:100vh;height:100dvh}}
@@ -323,13 +329,14 @@ try{
     if(s&&ok(s.o)&&ok(s.x)&&s.o<=n&&s.x<=T.XMAX)tp={n,o:s.o,x:s.x};
   }catch(e){}
 
-  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{},gsub:'tpat1',saved:{}};
+  let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{},gsub:'tpat1',saved:{},gmode:'score'};
   try{const s=JSON.parse(localStorage.getItem(KEY2));if(s&&typeof s==='object'){
     if(has(PAGES,s.page))ui.page=s.page;
     if(s.sub)for(const p of ['tgat','alevel'])if(PAGES[p].subs.some(d=>d.id===s.sub[p]))ui.sub[p]=s.sub[p];
     if(s.vals&&typeof s.vals==='object')ui.vals=s.vals;
     if(typeof s.gsub==='string')ui.gsub=s.gsub;
     if(s.saved&&typeof s.saved==='object')ui.saved=s.saved;
+    if(s.gmode==='pct')ui.gmode='pct';
   }}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tp));localStorage.setItem(KEY2,JSON.stringify(ui))}catch(e){}};
 
@@ -388,7 +395,7 @@ try{
     let s,calc;
     if(ui.page==='tpat1'){
       const {n,o,x}=tp,b=n-o;s=o*T.R-x*T.W;
-      $('sub').innerHTML=`${n} ข้อ เต็ม 100 · ถูก <b>+2.5</b> · ผิด/เกิน <b>−3</b>`;
+      $('sub').innerHTML=`${n} ข้อ เต็ม ${fmt(n*T.R)} · ถูก <b>+2.5</b> · ผิด/เกิน <b>−3</b>`;
       calc=`${o} × 2.5 − ${x} × 3 = ${fmt(o*T.R)} − ${fmt(x*T.W)}`;
       $('blank').textContent=`${b} ข้อ`;
       $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด/เกิน ${x}`;$('lgB').textContent=`ตอบไม่ครบ ${b}`;
@@ -420,6 +427,7 @@ try{
         $('avg').innerHTML=`TGAT รวม (เฉลี่ย 3 พาร์ท) <b>${fmt((t[0]+t[1]+t[2])/3)}</b>`;
       }else $('avg').hidden=true;
     }
+    $('of').textContent=`จาก ${fmt(ui.page==='tpat1'?tp.n*T.R:100)} คะแนน`;
     const el=$('score');el.textContent=fmt(s);el.classList.toggle('neg',s<0);
     $('calc').textContent=calc;
     save();
@@ -515,14 +523,15 @@ try{
   });
 
   function current(){
-    if(ui.page==='tpat1')return{subject:'tpat1',score:r2(tp.o*T.R-tp.x*T.W),detail:{n:tp.n,o:tp.o,x:tp.x}};
+    if(ui.page==='tpat1')return{subject:'tpat1',score:r2(tp.o*T.R-tp.x*T.W),detail:{n:tp.n,o:tp.o,x:tp.x,max:r2(tp.n*T.R)}};
     const d=subDef(),v=vals(d),detail={};
     v.forEach((g,i)=>{detail['g'+i]=g.slice()});
+    detail.max=100;
     return{subject:d.id,score:r2(subScore(d)),detail};
   }
 
   const sig=c=>JSON.stringify(c.detail)+'|'+dkey(new Date());
-  const hasInput=c=>c.subject==='tpat1'?(c.detail.o+c.detail.x>0):Object.keys(c.detail).some(k=>c.detail[k].some(v=>v>0));
+  const hasInput=c=>c.subject==='tpat1'?(c.detail.o+c.detail.x>0):Object.keys(c.detail).some(k=>Array.isArray(c.detail[k])&&c.detail[k].some(v=>v>0));
   function updSave(){
     if(ui.page==='graph')return;
     const b=$('save');b.classList.remove('ghost');
@@ -551,6 +560,9 @@ try{
   }
 
 
+  const pctOf=e=>Math.round(e.score/(e.max>0?e.max:100)*1000)/10;
+  const val=e=>ui.gmode==='pct'?pctOf(e):e.score;
+  const unit=()=>ui.gmode==='pct'?'%':'';
   const sorted=k=>entries.filter(e=>e.subject===k).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0));
 
   function renderGraph(){
@@ -572,15 +584,16 @@ try{
     const list=sorted(ui.gsub),name=SNAME[ui.gsub];
     if(!list.length){box.innerHTML=`<div class="empty"><b>ยังไม่มีคะแนน${esc(name)}</b>ไปที่หน้าคิดคะแนน กรอกคะแนน แล้วกด "ทำครบทุกข้อแล้ว · บันทึก"</div>`;return}
     const lastE=list[list.length-1],prev=list.length>1?list[list.length-2]:null;
-    const best=Math.max.apply(null,list.map(e=>e.score));
-    const diff=prev?r2(lastE.score-prev.score):null;
-    box.innerHTML=`<div class="stats">
-        <div><b>${esc(fmt(lastE.score))}</b><span>ล่าสุด</span></div>
-        <div><b>${esc(fmt(best))}</b><span>สูงสุด</span></div>
-        <div><b class="${diff!==null&&diff<0?'dn':''}">${diff===null?'–':(diff>0?'+':'')+esc(fmt(diff))}</b><span>เทียบครั้งก่อน</span></div>
+    const best=Math.max.apply(null,list.map(val));
+    const diff=prev?r2(val(lastE)-val(prev)):null,u=unit();
+    box.innerHTML=`<div class="mode" role="group" aria-label="แสดงเป็น"><button type="button" data-m="score" aria-pressed="${ui.gmode==='score'}">คะแนน</button><button type="button" data-m="pct" aria-pressed="${ui.gmode==='pct'}">เปอร์เซ็นต์</button></div>
+      <div class="stats">
+        <div><b>${esc(fmt(val(lastE))+u)}</b><span>ล่าสุด</span></div>
+        <div><b>${esc(fmt(best)+u)}</b><span>สูงสุด</span></div>
+        <div><b class="${diff!==null&&diff<0?'dn':''}">${diff===null?'–':(diff>0?'+':'')+esc(fmt(diff)+u)}</b><span>เทียบครั้งก่อน</span></div>
       </div>
       <div class="chart" id="chart"><svg id="gsvg" role="img" aria-label="กราฟคะแนน${esc(name)}"></svg></div>
-      <ul class="list" id="glist">${list.slice().reverse().map(e=>`<li><span class="d">${esc(dshow(e.date))}${e.t?` <span class="tm">${esc(tshow(e.t))}</span>`:''}</span><span class="v">${esc(fmt(e.score))}</span><button type="button" data-ed="${esc(e.id)}">แก้</button><button type="button" data-del="${esc(e.id)}">ลบ</button></li>`).join('')}</ul>`;
+      <ul class="list" id="glist">${list.slice().reverse().map(e=>`<li><span class="d">${esc(dshow(e.date))}${e.t?` <span class="tm">${esc(tshow(e.t))}</span>`:''}</span><span class="v">${esc(fmt(e.score))}<small>/${esc(fmt(e.max))} · ${esc(fmt(pctOf(e)))}%</small></span><button type="button" data-ed="${esc(e.id)}">แก้</button><button type="button" data-del="${esc(e.id)}">ลบ</button></li>`).join('')}</ul>`;
     ro.disconnect();ro.observe($('chart'));
     drawChart();
   }
@@ -590,7 +603,7 @@ try{
     const list=sorted(ui.gsub);if(!list.length)return;
     const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
     const L=34,R=18,Tp=24,B=24,iw=W-L-R,ih=H-Tp-B;
-    const vs=list.map(e=>e.score);
+    const vs=list.map(val);
     const mn=Math.min(0,Math.min.apply(null,vs)),mx=Math.max(100,Math.max.apply(null,vs));
     let st=25;while((mx-mn)/st>6)st*=2;
     const lo=Math.floor(mn/st)*st,hi=Math.ceil(mx/st)*st;
@@ -598,7 +611,7 @@ try{
     const n=list.length,x=i=>n===1?L+iw/2:L+i*iw/(n-1);
     let g='';
     for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-    const pts=list.map((e,i)=>[x(i),y(e.score)]);
+    const pts=list.map((e,i)=>[x(i),y(val(e))]);
     const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
     if(n>1)g+=`<path d="${line}L${pts[n-1][0].toFixed(1)} ${y(0)}L${pts[0][0].toFixed(1)} ${y(0)}Z" fill="var(--pink)" opacity=".13"/><path d="${line}" fill="none" stroke="var(--pinkd)" stroke-width="${n>40?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
     const step=Math.max(1,Math.ceil(n/(W<420?4:7)));
@@ -615,13 +628,14 @@ try{
       g+=`<text x="${p[0]}" y="${H-6}" text-anchor="${n>1&&i===0?'start':last&&n>1?'end':'middle'}">${esc(dshow(list[i].date))}</text>`;
     });
     const lp=pts[n-1];
-    g+=`<text class="lbl" x="${lp[0]}" y="${lp[1]-12}" text-anchor="${n>1?'end':'middle'}">${esc(fmt(list[n-1].score))}</text>`;
+    g+=`<text class="lbl" x="${lp[0]}" y="${lp[1]-12}" text-anchor="${n>1?'end':'middle'}">${esc(fmt(val(list[n-1]))+unit())}</text>`;
     svg.innerHTML=g;
   }
   const ro=new ResizeObserver(()=>{if(ui.page==='graph')drawChart()});
 
   $('gview').addEventListener('click',e=>{
     if(e.target.id==='gin'){signIn();return}
+    const m=e.target.closest('[data-m]');if(m){ui.gmode=m.dataset.m==='pct'?'pct':'score';save();renderGraph();return}
     const ed=e.target.closest('[data-ed]'),del=e.target.closest('[data-del]');
     if(del){const en=entries.filter(x=>x.id===del.dataset.del)[0];if(!en)return;
       dialog(`ลบคะแนน ${dshow(en.date)}${en.t?' '+tshow(en.t):''}?`,`<p style="margin:0;text-align:center;color:var(--mute);font-size:14px">${esc(SNAME[en.subject])} ${esc(fmt(en.score))} คะแนน · ลบแล้วเอากลับไม่ได้</p>`,[
@@ -689,7 +703,7 @@ else{
       if(!u){emit('cloud-state',{status:'out'});return}
       emit('cloud-state',{status:'in',name:u.displayName||u.email||''});
       stop=F.onSnapshot(col(),snap=>{
-        emit('cloud-entries',snap.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,subject:String(x.subject),score:Number(x.score),date:String(x.date),t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}}).filter(e=>isFinite(e.score)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)));
+        emit('cloud-entries',snap.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});const dt=x.detail||{};const mx=typeof dt.max==='number'&&dt.max>0?dt.max:x.subject==='tpat1'&&typeof dt.n==='number'&&dt.n>0?dt.n*2.5:100;return{id:d.id,subject:String(x.subject),score:Number(x.score),max:mx,date:String(x.date),t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}}).filter(e=>isFinite(e.score)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)));
       },err=>emit('cloud-state',{status:'error',message:'โหลดคะแนนไม่สำเร็จ'}));
     });
   }catch(e){emit('cloud-state',{status:'error',message:'เชื่อมต่อคลาวด์ไม่สำเร็จ'})}
