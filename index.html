@@ -128,6 +128,20 @@ h1{margin:0;font-size:24px;font-size:clamp(21px,5.6vw,30px);line-height:1.15;fon
 .step button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .step input{width:62px;height:44px;text-align:center;font:700 18px/1 inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qadd{flex:none;margin-left:12px;min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--pinkd);background:var(--card);color:var(--pinkd);font-weight:700;font-size:14px;cursor:pointer}
+.qadd:disabled{opacity:.4;cursor:not-allowed}
+.qrow{padding:2px 0 8px;border-top:1.5px solid var(--blank)}
+.qtop{display:flex;align-items:center;font-size:14px}
+.qn{flex:1 1 auto;font-weight:500}
+.qs{margin-right:4px;font-weight:700;color:var(--pinkd);font-variant-numeric:tabular-nums}
+.qs.z{color:var(--bad)}
+.qrm{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:15px;cursor:pointer}
+.qin{display:flex;justify-content:space-between}
+.qst{display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.qst>span{margin-right:6px}
+.qst button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--blank);font-weight:700;font-size:20px;line-height:1;cursor:pointer}
+.qst button:disabled{opacity:.35;cursor:not-allowed}
+.qst output{width:28px;text-align:center;font-weight:700;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
 .blank{flex:none;width:162px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;white-space:nowrap}
 .msg{position:absolute;left:50%;top:-14px;transform:translateX(-50%);margin:0;max-width:92%;padding:3px 12px;border-radius:999px;background:var(--hi);color:#5a2640;font-size:12.5px;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .msg:empty{display:none}
@@ -320,14 +334,21 @@ try{
     ]}
   };
 
-  const T={MAX:150,XMAX:160,DOTS:40,DEF:40,R:2.5,W:3};
-  let tp={n:T.DEF,o:0,x:0};
+  const T={MAX:150,DOTS:40,DEF:40,W:3,PER:5,QMAX:40};
+  let tp={n:T.DEF,o:0,q:[]};
   try{
     const s=JSON.parse(localStorage.getItem(KEY));
     const ok=v=>Number.isInteger(v)&&v>=0;
     const n=s&&ok(s.n)&&s.n>=1&&s.n<=T.MAX?s.n:T.DEF;
-    if(s&&ok(s.o)&&ok(s.x)&&s.o<=n&&s.x<=T.XMAX)tp={n,o:s.o,x:s.x};
+    if(s&&ok(s.o)&&s.o<=n){
+      const q=Array.isArray(s.q)?s.q.filter(x=>Array.isArray(x)&&ok(x[0])&&ok(x[1])&&x[1]>=1&&x[0]+x[1]<=T.PER).slice(0,T.QMAX).map(x=>[x[0],x[1]]):[];
+      tp={n,o:s.o,q:q.reduce((a,x)=>a+x[0],0)<=s.o?q:[]};
+    }
   }catch(e){}
+  const tpPer=()=>100/tp.n;
+  const tpQ=x=>Math.max(0,x[0]*tpPer()-x[1]*T.W);
+  const tpSum=i=>tp.q.reduce((a,x)=>a+x[i],0);
+  const tpScore=()=>(tp.o-tpSum(0))*tpPer()+tp.q.reduce((a,x)=>a+tpQ(x),0);
 
   let ui={page:'tpat1',sub:{tgat:'tgat1',alevel:'phy'},vals:{},gsub:'tpat1',saved:{},gmode:'score'};
   try{const s=JSON.parse(localStorage.getItem(KEY2));if(s&&typeof s==='object'){
@@ -381,8 +402,10 @@ try{
     const tpat=ui.page==='tpat1';
     strip.hidden=!tpat;$('legend').hidden=!tpat;
     if(tpat){
-      $('rows').innerHTML=stepper('n','จำนวนข้อ',`ทั้งหมด 1–${T.MAX} ข้อ`,T.MAX,1)+stepper('o','ตอบถูก','+2.5 ต่อข้อ',T.MAX)+stepper('x','ตอบผิด / ตอบเกิน','−3 ต่อคำตอบ',T.XMAX)+
-        `<div class="row"><span class="lb">ตอบไม่ครบ<small>ข้อที่ไม่ได้ตอบถูก · 0 คะแนน</small></span><span class="blank" id="blank"></span></div>`;
+      const qst=(i,f,label)=>`<span class="qst"><span>${label}</span><button type="button" data-q="${i}" data-f="${f}" data-d="-1" aria-label="ลด${label} ข้อที่มีผิด ${i+1}">−</button><output id="q${f}-${i}"></output><button type="button" data-q="${i}" data-f="${f}" data-d="1" aria-label="เพิ่ม${label} ข้อที่มีผิด ${i+1}">+</button></span>`;
+      $('rows').innerHTML=stepper('n','คำตอบในเฉลย','',T.MAX,1)+stepper('o','ตอบถูกทั้งหมด','นับรวมทุกข้อ',T.MAX)+
+        `<div class="row"><span class="lb">ข้อที่มีผิด / เกิน<small>เพิ่มเฉพาะข้อที่มีคำตอบผิด</small></span><button type="button" class="qadd" id="qadd">+ เพิ่มข้อ</button></div>`+
+        tp.q.map((x,i)=>`<div class="qrow"><div class="qtop"><span class="qn">ข้อที่มีผิด ${i+1}</span><span class="qs" id="qs-${i}"></span><button type="button" class="qrm" data-rm="${i}" aria-label="ลบข้อที่มีผิด ${i+1}">✕</button></div><div class="qin">${qst(i,'c','ถูก')}${qst(i,'w','ผิด/เกิน')}</div></div>`).join('');
     }else{
       const d=subDef();
       $('rows').innerHTML=d.groups.map((g,gi)=>g.rows.map((r,ri)=>stepper(`${gi}-${ri}`,r.label,r.hint,g.n)).join('')).join('');
@@ -394,19 +417,31 @@ try{
   function render(skip){
     let s,calc;
     if(ui.page==='tpat1'){
-      const {n,o,x}=tp,b=n-o;s=o*T.R-x*T.W;
-      $('sub').innerHTML=`${n} ข้อ เต็ม ${fmt(n*T.R)} · ถูก <b>+2.5</b> · ผิด/เกิน <b>−3</b>`;
-      calc=`${o} × 2.5 − ${x} × 3 = ${fmt(o*T.R)} − ${fmt(x*T.W)}`;
-      $('blank').textContent=`${b} ข้อ`;
+      const {n,o}=tp,per=tpPer(),qc=tpSum(0),x=tpSum(1),b=n-o,qs=tp.q.reduce((a,v)=>a+tpQ(v),0);
+      s=tpScore();
+      $('sub').innerHTML=`${n} คำตอบ เต็ม 100 · ถูก <b>+${fmt(per)}</b> · ผิด/เกิน <b>−3</b>`;
+      calc=tp.q.length?`${o-qc} × ${fmt(per)} + ข้อที่มีผิด ${fmt(qs)} = ${fmt(s)}`:`${o} × ${fmt(per)} = ${fmt(s)}`;
       $('lgO').textContent=`ถูก ${o}`;$('lgX').textContent=`ผิด/เกิน ${x}`;$('lgB').textContent=`ตอบไม่ครบ ${b}`;
       const useBar=n>T.DOTS;strip.hidden=useBar;$('bar').hidden=!useBar;
       if(useBar){$('barO').style.width=o/n*100+'%';$('barX').style.width='0'}
       else for(let i=0;i<T.DOTS;i++){dots[i].hidden=i>=n;dots[i].className=i<o?'o':''}
-      for(const k of ['n','o','x']){const f=$('f-'+k);if(k!==skip)f.value=tp[k];if(k!=='n')f.max=n}
+      for(const k of ['n','o']){const f=$('f-'+k);if(k!==skip)f.value=tp[k]}
+      $('f-o').max=n;
+      document.querySelector('label[for=f-n] small').textContent=`คำตอบละ ${fmt(per)} คะแนน`;
       document.querySelectorAll('#rows .step button').forEach(btn=>{
         const k=btn.dataset.k,d=+btn.dataset.d;
-        btn.disabled=k==='n'?(d<0?n<=1:n>=T.MAX):d<0?tp[k]<=0:k==='o'?o>=n:x>=T.XMAX;
+        btn.disabled=k==='n'?(d<0?n<=Math.max(1,o):n>=T.MAX):d<0?o<=qc:o>=n;
       });
+      tp.q.forEach((v,i)=>{
+        $('qc-'+i).textContent=v[0];$('qw-'+i).textContent=v[1];
+        const raw=v[0]*per-v[1]*T.W,el=$('qs-'+i);
+        el.textContent=raw<0?'ติดลบ → ได้ 0':`ได้ ${fmt(raw)}`;el.classList.toggle('z',raw<0);
+      });
+      document.querySelectorAll('#rows [data-q]').forEach(btn=>{
+        const v=tp.q[+btn.dataset.q],d=+btn.dataset.d;
+        btn.disabled=btn.dataset.f==='c'?(d<0?v[0]<=0:v[0]+v[1]>=T.PER||qc>=o):(d<0?v[1]<=1:v[0]+v[1]>=T.PER);
+      });
+      $('qadd').disabled=tp.q.length>=T.QMAX;
       $('avg').hidden=true;
     }else{
       const d=subDef(),v=vals(d);
@@ -427,7 +462,6 @@ try{
         $('avg').innerHTML=`TGAT รวม (เฉลี่ย 3 พาร์ท) <b>${fmt((t[0]+t[1]+t[2])/3)}</b>`;
       }else $('avg').hidden=true;
     }
-    $('of').textContent=`จาก ${fmt(ui.page==='tpat1'?tp.n*T.R:100)} คะแนน`;
     const el=$('score');el.textContent=fmt(s);el.classList.toggle('neg',s<0);
     $('calc').textContent=calc;
     save();
@@ -437,16 +471,15 @@ try{
     let n=Number.isFinite(v)?Math.round(v):0,note='';
     if(ui.page==='tpat1'){
       if(k==='n'){
-        if(n<1)n=1;
-        if(n>T.MAX){n=T.MAX;note=`ตั้งได้สูงสุด ${T.MAX} ข้อนะ`}
-        if(fromInput&&n<tp.o)return;
+        if(n>T.MAX){n=T.MAX;note=`ตั้งได้สูงสุด ${T.MAX} คำตอบนะ`}
+        const low=Math.max(1,tp.o);
+        if(n<low){if(fromInput)return;n=low;if(tp.o>=1)note=`ตอบถูกไว้ ${tp.o} แล้ว เฉลยเลยน้อยกว่านี้ไม่ได้`}
         tp.n=n;
-        if(tp.o>n){tp.o=n;note=`เหลือ ${n} ข้อ เลยปรับข้อถูกให้พอดี`}
-      }else if(k==='o'||k==='x'){
-        const cap=k==='o'?tp.n:T.XMAX;
-        if(n<0)n=0;
-        if(n>cap){n=cap;note=k==='o'?`ตอบถูกได้ไม่เกิน ${tp.n} ข้อนะ`:`ผิด/เกินใส่ได้สูงสุด ${T.XMAX}`}
-        tp[k]=n;
+      }else if(k==='o'){
+        const low=tpSum(0);
+        if(n>tp.n){n=tp.n;note=`ตอบถูกได้ไม่เกิน ${tp.n} คำตอบนะ`}
+        if(n<low){if(fromInput)return;n=low;note=`ในข้อที่มีผิด นับถูกไว้ ${low} แล้ว`}
+        tp.o=n;
       }else return;
     }else{
       const d=subDef(),v=vals(d),[gi,ri]=k.split('-').map(Number),g=d.groups[gi];
@@ -469,6 +502,17 @@ try{
   rows.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
     commit();
     const k=b.dataset.k,cur=+$('f-'+k).value||0;set(k,cur+ +b.dataset.d,false)});
+  rows.addEventListener('click',e=>{
+    if(ui.page!=='tpat1')return;
+    const t=e.target.closest('#qadd,[data-rm],[data-q]');if(!t)return;
+    commit();
+    if(t.id==='qadd'){if(tp.q.length>=T.QMAX)return;tp.q.push([tp.o-tpSum(0)>=1?1:0,1]);build();const b=rows.querySelector('[data-rm="'+(tp.q.length-1)+'"]');if(b)b.closest('.qrow').scrollIntoView({block:'nearest'});return}
+    if(t.dataset.rm){tp.q.splice(+t.dataset.rm,1);build();$('qadd').focus();return}
+    const v=tp.q[+t.dataset.q],d=+t.dataset.d;if(!v)return;
+    if(t.dataset.f==='c'){const n=v[0]+d;if(n<0||n+v[1]>T.PER||(d>0&&tpSum(0)>=tp.o))return;v[0]=n}
+    else{const n=v[1]+d;if(n<1||n+v[0]>T.PER)return;v[1]=n}
+    $('msg').textContent='';render();updSave();
+  });
   rows.addEventListener('input',e=>{const f=e.target;if(f.tagName==='INPUT'&&f.dataset.k&&f.value!=='')set(f.dataset.k,parseFloat(f.value),true)});
   rows.addEventListener('focusout',e=>{const f=e.target;if(f.tagName==='INPUT'&&f.dataset.k)set(f.dataset.k,parseFloat(f.value),false)});
   rows.addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
@@ -477,8 +521,8 @@ try{
   $('reset').addEventListener('click',()=>{
     commit();
     delete ui.saved[current().subject];
-    if(ui.page==='tpat1')tp={n:tp.n,o:0,x:0};else{const d=subDef();ui.vals[d.id]=d.groups.map(g=>g.rows.map(()=>0))}
-    $('msg').textContent='';render();updSave();
+    if(ui.page==='tpat1')tp={n:tp.n,o:0,q:[]};else{const d=subDef();ui.vals[d.id]=d.groups.map(g=>g.rows.map(()=>0))}
+    $('msg').textContent='';if(ui.page==='tpat1')build();else{render();updSave()}
   });
 
 
@@ -523,7 +567,7 @@ try{
   });
 
   function current(){
-    if(ui.page==='tpat1')return{subject:'tpat1',score:r2(tp.o*T.R-tp.x*T.W),detail:{n:tp.n,o:tp.o,x:tp.x,max:r2(tp.n*T.R)}};
+    if(ui.page==='tpat1')return{subject:'tpat1',score:r2(tpScore()),detail:{n:tp.n,o:tp.o,x:tpSum(1),q:tp.q.reduce((a,x)=>a.concat(x),[]),max:100}};
     const d=subDef(),v=vals(d),detail={};
     v.forEach((g,i)=>{detail['g'+i]=g.slice()});
     detail.max=100;
