@@ -506,7 +506,7 @@ try{
     if(ui.page!=='tpat1')return;
     const t=e.target.closest('#qadd,[data-rm],[data-q]');if(!t)return;
     commit();
-    if(t.id==='qadd'){if(tp.q.length>=T.QMAX)return;tp.q.push([tp.o-tpSum(0)>=1?1:0,1]);build();const b=rows.querySelector('[data-rm="'+(tp.q.length-1)+'"]');if(b)b.closest('.qrow').scrollIntoView({block:'nearest'});return}
+    if(t.id==='qadd'){if(tp.q.length>=T.QMAX)return;tp.q.push([tp.o-tpSum(0)>=1?1:0,1]);build();$('qadd').focus({preventScroll:true});const b=rows.querySelector('[data-rm="'+(tp.q.length-1)+'"]');if(b)b.closest('.qrow').scrollIntoView({block:'nearest'});return}
     if(t.dataset.rm){tp.q.splice(+t.dataset.rm,1);build();$('qadd').focus();return}
     const v=tp.q[+t.dataset.q],d=+t.dataset.d;if(!v)return;
     if(t.dataset.f==='c'){const n=v[0]+d;if(n<0||n+v[1]>T.PER||(d>0&&tpSum(0)>=tp.o))return;v[0]=n}
